@@ -1,5 +1,6 @@
 import { getAgentByName, routeAgentRequest } from "agents"
 import { Unauthorized, identify, safeEqual, userIdFor } from "./auth"
+import { decodeHookToken } from "./agents/hooks"
 import {
   AGENT_NAMES,
   BRIDGE_HEADER,
@@ -44,26 +45,6 @@ export function botStub(env: Env, userId: string, botId: string) {
     env.BotAgent as unknown as DurableObjectNamespace<BotAgent>,
     botInstanceName(userId, botId)
   )
-}
-
-// ── Webhook tokens: `<base64url(userId)>.<secret>` ──────────────────────
-
-export function encodeHookToken(userId: string, secret: string) {
-  const b64 = btoa(userId).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-  return `${b64}.${secret}`
-}
-
-export function decodeHookToken(token: string) {
-  const dot = token.indexOf(".")
-  if (dot <= 0) return null
-  try {
-    const b64 = token.slice(0, dot).replace(/-/g, "+").replace(/_/g, "/")
-    const userId = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4))
-    if (!/^[\w-]{1,64}$/.test(userId)) return null
-    return { userId, secret: token.slice(dot + 1) }
-  } catch {
-    return null
-  }
 }
 
 const MAX_HOOK_BYTES = 64 * 1024
