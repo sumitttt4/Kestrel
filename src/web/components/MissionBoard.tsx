@@ -78,7 +78,7 @@ function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void })
       onKeyDown={(e) => e.key === "Enter" && navigate(`/app/bots/${encodeURIComponent(card.botId)}`)}
       className={cx(
         "group cursor-pointer rounded-lg border bg-panel px-3 py-2.5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)]",
-        card.column === "needs_attention" ? "border-[#f5d9a8]" : "border-line hover:border-[#d4d4d4]"
+        card.column === "needs_attention" ? "border-warn-line" : "border-line hover:border-line-strong"
       )}
     >
       <div className="flex items-start gap-2">

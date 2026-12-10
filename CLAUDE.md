@@ -60,21 +60,22 @@ One Worker (`src/server.ts`) serves the SPA, `/agents/*` WebSockets, `/api/hooks
 - `src/shared/protocol.ts` is the single source of truth for every wire type.
 
 ## Design system (strict)
-- Light mode. Canvas `#FAFAFA`, panels `#FFFFFF`, text `#111111` / `#666666` / muted `#8E8E93`, borders `1px #E5E5E5`, dividers `#EFEFEF`.
+- **Dark mode only.** Canvas `#0A0A0A`, panels `#101010`, text `#EDEDED` / `#A1A1A1` / muted `#6E6E73`, borders `1px #232323`, dividers `#1B1B1B`. Neutral greys, no blue or purple cast. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.
 - Status dots: idle gray, working emerald, needs approval/login amber, scheduled slate.
-- Fonts: **DM Sans** (UI) + **JetBrains Mono** (paths, SHAs, code, tool args). No Geist.
-- **Banned:** purple/blue gradients, glassmorphism, neon, emoji in chrome, raw JSON in the conversation stream.
-- Icons: `lucide-react`. Resizable 3-pane split. A clear focus shift on `needs_login`.
+- Fonts: **Manrope** (UI) + **JetBrains Mono** (paths, SHAs, code, tool args). No Geist, no DM Sans.
+- **Paper shaders** (`@paper-design/shaders-react`, wrapped in `src/web/lib/shaders.tsx`): minimal, nearly invisible texture only (`Grain` behind hero sections, `Dots` in empty panes). Near-black greys, slow or static, masked to fade out, `pointer-events: none`, still when reduced motion is on.
+- **Banned:** purple/blue gradients, glassmorphism (including backdrop blur), neon, emoji in chrome, raw JSON in the conversation stream.
+- Icons: `lucide-react`. Resizable 3-pane split. A clear focus shift on `needs_login` (amber ring plus Browser tab).
 - Landing-page *inspiration* (structure only) is from duskbot: big tight-tracked lowercase headline, a live product "window" demo under the hero, short sections ("give each bot a job", "bring the AI you already pay for", "how it works", FAQ, closing CTA). Use our own palette and copy.
 
 ## Milestones
 1. Research + `CLAUDE.md` + plan ✅
-2. Core scaffold: package.json, cloudflare.config.ts, vite.config.ts, protocol, server, stub DOs, React shell → `pnpm typecheck`
-3. Agent engine + safety: models, guards, bot-agent, user-hub → typecheck + unit tests (guards, permissions)
-4. Browser + takeover: browser-tools → typecheck
-5. Workbench + Mission Board UI → typecheck + build
-6. Skills + webhook gatekeeper → typecheck + parser tests
-7. Bridge + README + polish → typecheck, test, build
+2. Core scaffold: package.json, cloudflare.config.ts, vite.config.ts, protocol, server, stub DOs, React shell → `pnpm typecheck` ✅
+3. Agent engine + safety: models, guards, bot-agent, user-hub → typecheck + unit tests (guards, permissions) ✅
+4. Browser + takeover: browser-tools → typecheck ✅
+5. Workbench + Mission Board UI → typecheck + build ✅
+6. Skills + webhook gatekeeper → typecheck + parser tests ✅
+7. Bridge + README + polish → typecheck, test, build ✅
 
 ## Out of scope for V1
 Linux containers, inbound email, Web Push, `AppLive` / bot-built apps, mobile PWA.

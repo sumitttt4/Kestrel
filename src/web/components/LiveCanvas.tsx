@@ -6,6 +6,7 @@ import { useBot } from "../lib/bot"
 import type { CanvasTab } from "../lib/bot"
 import { relativeTime } from "../lib/format"
 import { Button, Empty, IconButton, Mono, Segmented, cx } from "../lib/ui"
+import { Dots } from "../lib/shaders"
 
 const TABS: readonly { value: CanvasTab; label: string }[] = [
   { value: "browser", label: "Browser" },
@@ -89,7 +90,7 @@ function BrowserView() {
   return (
     <div className="flex h-full flex-col">
       {handoff && (
-        <div className="flex items-start gap-3 border-b border-[#f5d9a8] bg-[#fffaf0] px-4 py-3">
+        <div className="flex items-start gap-3 border-b border-warn-line bg-warn-soft px-4 py-3">
           <Hand size={16} className="mt-0.5 shrink-0 text-dot-attention" />
           <div className="min-w-0 flex-1">
             <div className="text-[13px] font-semibold">
@@ -137,11 +138,16 @@ function BrowserView() {
         {url && browser.phase !== "idle" ? (
           <iframe key={url} src={url} title="Live View" className="absolute inset-0 size-full border-0 bg-panel" allow="clipboard-read; clipboard-write" />
         ) : (
+          <>
+          <Dots />
+          <div className="relative h-full">
           <Empty icon={<Globe size={22} strokeWidth={1.5} />} title={browser.phase === "reading" ? "Reading without a browser window" : "No live browser"}>
             {browser.phase === "reading"
               ? `Quick reads use ${browser.engine === "chromium" ? "Chromium" : "Kitesurf"} and finish in seconds.`
               : "When the bot drives Chromium, you watch it here and can take over to sign in."}
           </Empty>
+          </div>
+          </>
         )}
       </div>
     </div>
@@ -261,7 +267,7 @@ function FileViewer({ file }: { file: FileContent | { error: string } | null }) 
 const CHANGE_TONE: Record<ArtifactRef["change"], string> = {
   created: "text-dot-working",
   modified: "text-ink-2",
-  deleted: "text-[#b42318]",
+  deleted: "text-danger",
 }
 
 function ArtifactsView() {

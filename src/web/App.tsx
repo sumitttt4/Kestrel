@@ -115,11 +115,11 @@ function BridgePill() {
           ) : (
             <div className="mt-2 text-[12.5px] text-ink-2">
               Route heavy work to the claude, codex or gemini CLI on your machine. Without it, every turn uses the cloud model.
-              <div className="mt-3 rounded-lg bg-[#111111] px-3 py-2.5 font-mono text-[11.5px] leading-[1.7] text-[#e5e5e5]">
+              <div className="mt-3 rounded-lg bg-code px-3 py-2.5 font-mono text-[11.5px] leading-[1.7] text-ink-2">
                 <div>KESTREL_URL={window.location.origin}</div>
                 <div>KESTREL_USER={viewer.bypass ? "demo" : "you@example.com"}</div>
                 <div>BRIDGE_SECRET=&lt;your secret&gt;</div>
-                <div className="text-[#8e8e93]">pnpm bridge</div>
+                <div className="text-muted">pnpm bridge</div>
               </div>
             </div>
           )}

@@ -5,12 +5,13 @@ import { useHub } from "../lib/hub"
 import { BotProvider } from "../lib/bot"
 import { navigate } from "../lib/router"
 import { Empty } from "../lib/ui"
+import { Dots } from "../lib/shaders"
 import { ActionStream } from "./ActionStream"
 import { BotRail } from "./BotRail"
 import { LiveCanvas } from "./LiveCanvas"
 
 function Handle() {
-  return <Separator className="w-px bg-line transition-colors duration-150 hover:bg-[#c4c4c4] data-[separator=active]:bg-ink" />
+  return <Separator className="w-px bg-line transition-colors duration-150 hover:bg-line-strong data-[separator=active]:bg-ink" />
 }
 
 /** The 3-pane workbench: roster, conversation, live canvas. */
@@ -34,7 +35,8 @@ export function Workbench({ botId }: { botId?: string }) {
         {botId && exists ? (
           <ActionStream />
         ) : (
-          <div className="h-full bg-panel">
+          <div className="relative h-full bg-panel">
+            <Dots />
             <Empty icon={<Bot size={24} strokeWidth={1.5} />} title={live ? "Hire your first bot" : "Connecting"}>
               {live ? "Give it a name and a job in the left rail. It gets its own workspace, browser and rules." : "Opening your workspace."}
             </Empty>

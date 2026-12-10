@@ -135,7 +135,7 @@ export function ActionStream() {
           </ol>
           {busy && <Thinking />}
           {chat.error && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-[#f3d1cd] bg-[#fef6f5] px-3 py-2 text-[12.5px] text-[#912018]">
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
               <CircleAlert size={14} className="mt-0.5 shrink-0" />
               <span>{chat.error.message || "Something went wrong."}</span>
             </div>
@@ -168,7 +168,7 @@ function Starter({ name, role }: { name: string; role: string }) {
             key={idea}
             type="button"
             onClick={() => void chat.sendMessage({ text: idea })}
-            className="flex w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink-2 transition-colors duration-150 hover:border-[#d4d4d4] hover:bg-canvas hover:text-ink"
+            className="flex w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-[13px] text-ink-2 transition-colors duration-150 hover:border-line-strong hover:bg-canvas hover:text-ink"
           >
             <ChevronRight size={14} className="shrink-0 text-muted" />
             {idea}
@@ -237,7 +237,7 @@ function Thinking() {
 // ── Tool steps ──────────────────────────────────────────────────────────
 
 function stepIcon(step: ToolPart) {
-  if (step.state === "output-error") return <CircleAlert size={13} className="text-[#b42318]" />
+  if (step.state === "output-error") return <CircleAlert size={13} className="text-danger" />
   if (step.state === "output-denied") return <CircleSlash size={13} className="text-muted" />
   if (step.state === "output-available") return <Check size={13} className="text-dot-working" />
   return <LoaderCircle size={13} className="animate-spin text-muted" />
@@ -263,7 +263,7 @@ function Steps({ steps }: { steps: ToolPart[] }) {
           {running ? toolSummary(last.toolName, last.input) : `${steps.length} step${steps.length === 1 ? "" : "s"}`}
           {!running && <span className="text-muted"> · {[...new Set(steps.map((s) => toolTitle(s.toolName)))].slice(0, 3).join(", ")}</span>}
         </span>
-        {failed > 0 && <Chip className="text-[#b42318]">{failed} failed</Chip>}
+        {failed > 0 && <Chip className="text-danger">{failed} failed</Chip>}
       </button>
       <div className={cx("grid transition-[grid-template-rows] duration-200 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
@@ -305,7 +305,7 @@ function StepRow({ step }: { step: ToolPart }) {
             </dl>
           )}
           {result.text && <div className="text-ink-2">{result.text}</div>}
-          {result.error && <div className="text-[#b42318]">{result.error}</div>}
+          {result.error && <div className="text-danger">{result.error}</div>}
           {result.pre && (
             <pre className="max-h-56 overflow-auto rounded-md border border-line bg-panel p-2 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink-2">
               {result.pre}
@@ -346,12 +346,12 @@ function ApprovalCard({ part }: { part: ToolPart }) {
     <div
       className={cx(
         "overflow-hidden rounded-xl border bg-panel shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-16px_rgba(0,0,0,0.18)]",
-        takeover ? "border-[#f0c674]" : "border-line"
+        takeover ? "border-warn-line" : "border-line"
       )}
     >
-      <div className={cx("flex items-center gap-2 border-b px-4 py-2.5", takeover ? "border-[#f6e0b0] bg-[#fffaf0]" : "border-divider bg-canvas")}>
-        {takeover ? <KeyRound size={14} className="text-[#9a5b00]" /> : <ShieldQuestion size={14} className="text-[#9a5b00]" />}
-        <span className="text-[12px] font-medium text-[#9a5b00]">{label}</span>
+      <div className={cx("flex items-center gap-2 border-b px-4 py-2.5", takeover ? "border-warn-line bg-warn-soft" : "border-divider bg-canvas")}>
+        {takeover ? <KeyRound size={14} className="text-warn" /> : <ShieldQuestion size={14} className="text-warn" />}
+        <span className="text-[12px] font-medium text-warn">{label}</span>
       </div>
       <div className="px-4 py-3">
         <div className="text-[14px] font-semibold tracking-[-0.01em]">{card.title}</div>
@@ -471,7 +471,7 @@ function Composer() {
             className="max-h-[200px] min-h-[24px] flex-1 resize-none bg-transparent py-0.5 text-[13.5px] leading-6 text-ink outline-none placeholder:text-muted"
           />
           {busy ? (
-            <IconButton label="Stop" onClick={() => void chat.stop()} className="bg-ink text-white hover:bg-[#2a2a2a] hover:text-white">
+            <IconButton label="Stop" onClick={() => void chat.stop()} className="bg-ink text-canvas hover:bg-ink-hover hover:text-canvas">
               <Square size={12} fill="currentColor" />
             </IconButton>
           ) : (
@@ -479,7 +479,7 @@ function Composer() {
               label="Send"
               onClick={send}
               disabled={!text.trim()}
-              className="bg-ink text-white hover:bg-[#2a2a2a] hover:text-white disabled:bg-line disabled:text-muted"
+              className="bg-ink text-canvas hover:bg-ink-hover hover:text-canvas disabled:bg-line disabled:text-muted"
             >
               <ArrowUp size={14} />
             </IconButton>

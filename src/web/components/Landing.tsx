@@ -2,6 +2,7 @@ import { useState } from "react"
 import { ArrowRight, Check, ChevronDown, GitBranch as Github, Globe, Hand, KeyRound, LayoutGrid, Lock, Terminal } from "lucide-react"
 import { linkProps } from "../lib/router"
 import { StatusDot, cx } from "../lib/ui"
+import { Grain } from "../lib/shaders"
 import type { BotStatus } from "@/shared/protocol"
 
 const REPO_URL = "https://github.com/sumitttt4/Kestrel"
@@ -36,15 +37,15 @@ function Wordmark() {
 export function KestrelMark({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect width="24" height="24" rx="6" fill="#111111" />
-      <path d="M5 13.5 10.5 9l2 3 6.5-4.5-4.5 8-2.5-3L5 13.5Z" fill="#FAFAFA" />
+      <rect width="24" height="24" rx="6" fill="#EDEDED" />
+      <path d="M5 13.5 10.5 9l2 3 6.5-4.5-4.5 8-2.5-3L5 13.5Z" fill="#0A0A0A" />
     </svg>
   )
 }
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-20 border-b border-transparent bg-canvas/95">
+    <header className="sticky top-0 z-20 border-b border-divider bg-canvas">
       <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-6">
         <Wordmark />
         <nav className="flex items-center gap-1 text-[13px]">
@@ -53,7 +54,7 @@ function Nav() {
           <a href={REPO_URL} className="rounded-md px-3 py-1.5 text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a {...linkProps("/app")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium text-canvas hover:bg-[#2a2a2a]">
+          <a {...linkProps("/app")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium text-canvas hover:bg-ink-hover">
             Open workbench
           </a>
         </nav>
@@ -64,7 +65,9 @@ function Nav() {
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-[1120px] px-6 pt-20 pb-12 text-center sm:pt-28">
+    <div className="relative overflow-hidden">
+    <Grain className="-top-14" shape="blob" fade="bottom" />
+    <section className="relative z-10 mx-auto max-w-[1120px] px-6 pt-20 pb-12 text-center sm:pt-28">
       <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-ink-2">
         <span className="size-1.5 rounded-full bg-dot-working" />
         Open source · runs on your Cloudflare account
@@ -77,7 +80,7 @@ function Hero() {
         and take the wheel when a site wants your password.
       </p>
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-[#2a2a2a]">
+        <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
           Open the workbench <ArrowRight size={16} />
         </a>
         <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
@@ -85,6 +88,7 @@ function Hero() {
         </a>
       </div>
     </section>
+    </div>
   )
 }
 
@@ -102,9 +106,9 @@ function ProductWindow() {
     <section className="mx-auto max-w-[1120px] px-6 pb-24">
       <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_64px_-40px_rgba(0,0,0,0.35)]">
         <div className="flex h-10 items-center gap-2 border-b border-divider px-4">
-          <span className="size-2.5 rounded-full bg-[#e5e5e5]" />
-          <span className="size-2.5 rounded-full bg-[#e5e5e5]" />
-          <span className="size-2.5 rounded-full bg-[#e5e5e5]" />
+          <span className="size-2.5 rounded-full bg-line" />
+          <span className="size-2.5 rounded-full bg-line" />
+          <span className="size-2.5 rounded-full bg-line" />
           <span className="ml-3 font-mono text-[11.5px] text-muted">kestrel.example.workers.dev/app/bots/scout</span>
         </div>
         <div className="grid min-h-[420px] grid-cols-1 text-left md:grid-cols-[210px_1fr_1fr]">
@@ -125,7 +129,7 @@ function ProductWindow() {
             <DemoStep title="Read page" detail="acme.dev/pricing" note="Kitesurf · 1.2s" />
             <DemoStep title="Read page" detail="northwind.io/plans" note="Kitesurf · 0.9s" />
             <DemoStep title="Write file" detail="reports/pricing-dec-10.md" note="created" />
-            <div className="rounded-xl border border-[#f5d9a8] bg-[#fffaf0] p-3">
+            <div className="rounded-xl border border-warn-line bg-warn-soft p-3">
               <div className="text-[12px] font-semibold text-ink">Needs approval · Run code</div>
               <div className="mt-1 font-mono text-[11.5px] text-ink-2">python diff_prices.py</div>
               <div className="mt-2.5 flex gap-2">
@@ -140,15 +144,15 @@ function ProductWindow() {
               <span className="truncate font-mono text-[11px] text-muted">contoso.com/pricing</span>
             </div>
             <div className="flex-1 space-y-3 bg-canvas p-5">
-              <div className="h-4 w-1/3 rounded bg-[#ececec]" />
+              <div className="h-4 w-1/3 rounded bg-line" />
               <div className="grid grid-cols-3 gap-3">
                 {["Starter", "Team", "Scale"].map((t, i) => (
                   <div key={t} className={cx("rounded-lg border bg-panel p-3", i === 1 ? "border-ink" : "border-line")}>
                     <div className="text-[11.5px] text-ink-2">{t}</div>
                     <div className="mt-1 text-[18px] font-semibold tracking-[-0.02em]">${[9, 29, 99][i]}</div>
                     <div className="mt-3 space-y-1.5">
-                      <div className="h-1.5 rounded bg-[#efefef]" />
-                      <div className="h-1.5 w-2/3 rounded bg-[#efefef]" />
+                      <div className="h-1.5 rounded bg-line" />
+                      <div className="h-1.5 w-2/3 rounded bg-line" />
                     </div>
                   </div>
                 ))}
@@ -249,15 +253,15 @@ function BringYourAI() {
           Run the bridge on your laptop and heavy work goes to the claude, codex or gemini CLI you are already signed in
           to. It runs in a throwaway folder and streams back live. When your laptop is asleep, the cloud model takes over.
         </SectionHead>
-        <div className="overflow-hidden rounded-xl border border-line bg-[#111111] font-mono text-[12.5px] leading-[1.7] text-[#d4d4d4]">
-          <div className="flex items-center gap-2 border-b border-[#2a2a2a] px-4 py-2.5 text-[11.5px] text-[#8e8e93]">
+        <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] text-ink-2">
+          <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[11.5px] text-muted">
             <Terminal size={13} /> your machine
           </div>
           <pre className="overflow-x-auto px-4 py-4">
-            <span className="text-[#8e8e93]">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
-            <span className="text-[#8e8e93]">found </span>claude, codex{"\n"}
-            <span className="text-[#8e8e93]">connected </span>to kestrel as you{"\n"}
-            <span className="text-[#10b981]">ready </span>waiting for work
+            <span className="text-muted">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
+            <span className="text-muted">found </span>claude, codex{"\n"}
+            <span className="text-muted">connected </span>to kestrel as you{"\n"}
+            <span className="text-dot-working">ready </span>waiting for work
           </pre>
         </div>
       </div>
@@ -323,11 +327,12 @@ function Faq() {
 
 function Closing() {
   return (
-    <section className="border-t border-divider bg-panel">
-      <div className="mx-auto max-w-[1120px] px-6 py-28 text-center">
+    <section className="relative overflow-hidden border-t border-divider">
+      <Grain shape="wave" fade="edges" />
+      <div className="relative z-10 mx-auto max-w-[1120px] px-6 py-28 text-center">
         <h2 className="mx-auto max-w-[16ch] text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">hire your first bot in a minute</h2>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-[#2a2a2a]">
+          <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
             Open the workbench <ArrowRight size={16} />
           </a>
           <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">

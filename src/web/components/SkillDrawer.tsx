@@ -96,7 +96,7 @@ export function SkillDrawer({ open, onClose, botId }: { open: boolean; onClose: 
             Also reads <Mono className="text-[11px]">/.well-known/agent-skills/index.json</Mono> on any https site.
           </div>
 
-          {error && <div className="mt-4 rounded-md border border-[#f3c9c5] bg-[#fef3f2] px-3 py-2 text-[12.5px] text-[#b42318]">{error}</div>}
+          {error && <div className="mt-4 rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-[12.5px] text-danger">{error}</div>}
           {candidates.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {candidates.map((c, i) => (

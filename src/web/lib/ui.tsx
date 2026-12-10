@@ -31,10 +31,10 @@ export function StatusDot({ status, className }: { status: BotStatus; className?
 type Variant = "primary" | "secondary" | "ghost" | "danger"
 
 const VARIANT: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-[#2a2a2a] border border-ink",
+  primary: "bg-ink text-canvas hover:bg-ink-hover border border-ink",
   secondary: "bg-panel text-ink border border-line hover:bg-hover",
   ghost: "bg-transparent text-ink-2 border border-transparent hover:bg-hover hover:text-ink",
-  danger: "bg-panel text-[#b42318] border border-line hover:bg-[#fef3f2]",
+  danger: "bg-panel text-danger border border-line hover:bg-danger-soft",
 }
 
 export function Button({
@@ -109,7 +109,7 @@ export function Segmented<T extends string>({
           className={cx(
             "rounded-[5px] font-medium transition-all duration-150",
             size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]",
-            value === o.value ? "bg-panel text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line" : "text-ink-2 hover:text-ink"
+            value === o.value ? "bg-panel text-ink shadow-[0_1px_2px_rgba(0,0,0,0.5)] ring-1 ring-line" : "text-ink-2 hover:text-ink"
           )}
         >
           {o.label}
@@ -173,7 +173,7 @@ export function Drawer({
     <div className={cx("fixed inset-0 z-40", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
       <div
         onClick={onClose}
-        className={cx("absolute inset-0 bg-[#111111]/10 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
+        className={cx("absolute inset-0 bg-black/60 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
       />
       <div
         ref={ref}

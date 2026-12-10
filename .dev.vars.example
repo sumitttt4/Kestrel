@@ -1,0 +1,13 @@
+# Copy to .dev.vars for `pnpm dev`. Never commit .dev.vars.
+# For production: `npx wrangler secret put BRIDGE_SECRET` (or your cf CLI equivalent).
+
+# Shared secret the local bridge sends as "Authorization: Bearer ...".
+# Generate one with: openssl rand -hex 32
+BRIDGE_SECRET=replace-with-a-long-random-string
+
+# Optional: Cloudflare Access. Leave empty for the local "demo" user.
+# ACCESS_TEAM_DOMAIN=yourteam.cloudflareaccess.com
+# ACCESS_AUD=your-access-application-aud-tag
+
+# Optional: route models through an AI Gateway.
+# AI_GATEWAY_ID=kestrel

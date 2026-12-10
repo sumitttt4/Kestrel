@@ -252,11 +252,11 @@ function Routines() {
             <TextInput mono value={cron} onChange={(e) => setCron(e.target.value)} className="w-36" aria-label="Cron (UTC)" />
           )}
           <label className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-2">
-            <input type="checkbox" checked={gatekeeper} onChange={(e) => setGatekeeper(e.target.checked)} className="accent-[#111111]" />
+            <input type="checkbox" checked={gatekeeper} onChange={(e) => setGatekeeper(e.target.checked)} className="accent-[#ededed]" />
             Gatekeeper
           </label>
         </div>
-        {error && <div className="text-[12px] text-[#b42318]">{error}</div>}
+        {error && <div className="text-[12px] text-danger">{error}</div>}
         <div className="flex justify-end">
           <Button size="sm" variant="primary" disabled={!task.trim()} onClick={() => void add()}>
             Add routine

@@ -18,7 +18,7 @@ export function BotRail({ activeId }: { activeId?: string }) {
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <SectionLabel>Teammates</SectionLabel>
         {attention > 0 && (
-          <span className="rounded-full bg-[#fff7e6] px-1.5 py-px text-[11px] font-medium text-[#9a5b00] ring-1 ring-[#f5d9a8]">
+          <span className="rounded-full bg-warn-soft px-1.5 py-px text-[11px] font-medium text-warn ring-1 ring-warn-line">
             {attention} waiting
           </span>
         )}
@@ -74,7 +74,7 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-medium text-ink">{bot.name}</span>
         </span>
-        <span className={cx("block truncate text-[12px]", waiting ? "text-[#9a5b00]" : "text-ink-2")}>
+        <span className={cx("block truncate text-[12px]", waiting ? "text-warn" : "text-ink-2")}>
           {bot.activeTask && bot.status === "working" ? bot.activeTask : waiting ? STATUS_LABEL[bot.status] : bot.role || STATUS_LABEL[bot.status]}
         </span>
       </span>
@@ -114,7 +114,7 @@ function NewBotForm({ onDone }: { onDone: () => void }) {
         value={role}
         onChange={(e) => setRole(e.target.value)}
       />
-      {error && <div className="text-[12px] text-[#b42318]">{error}</div>}
+      {error && <div className="text-[12px] text-danger">{error}</div>}
       <div className="flex gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={busy || !name.trim()} className="flex-1">
           {busy ? "Creating" : "Create"}

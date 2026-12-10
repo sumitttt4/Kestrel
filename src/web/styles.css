@@ -1,29 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-canvas: #fafafa;
-  --color-panel: #ffffff;
-  --color-ink: #111111;
-  --color-ink-2: #666666;
-  --color-muted: #8e8e93;
-  --color-line: #e5e5e5;
-  --color-divider: #efefef;
-  --color-hover: #f4f4f4;
+  /* Dark only. Neutral greys, no blue or purple cast. */
+  --color-canvas: #0a0a0a;
+  --color-panel: #101010;
+  --color-ink: #ededed;
+  --color-ink-2: #a1a1a1;
+  --color-muted: #6e6e73;
+  --color-line: #232323;
+  --color-line-strong: #333333;
+  --color-divider: #1b1b1b;
+  --color-hover: #181818;
+  --color-ink-hover: #d4d4d4;
+  --color-code: #070707;
 
-  --color-dot-idle: #b4b4b8;
+  --color-warn: #fbbf24;
+  --color-warn-soft: rgb(245 158 11 / 0.07);
+  --color-warn-line: rgb(245 158 11 / 0.28);
+  --color-danger: #f87171;
+  --color-danger-soft: rgb(239 68 68 / 0.08);
+  --color-danger-line: rgb(239 68 68 / 0.3);
+
+  --color-dot-idle: #55555a;
   --color-dot-working: #10b981;
   --color-dot-attention: #f59e0b;
   --color-dot-scheduled: #64748b;
-  --color-dot-error: #dc2626;
+  --color-dot-error: #ef4444;
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -38,12 +53,12 @@ body {
 }
 
 ::selection {
-  background: #111111;
-  color: #fafafa;
+  background: #ededed;
+  color: #0a0a0a;
 }
 
 :focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid #ededed;
   outline-offset: 2px;
 }
 
@@ -82,7 +97,7 @@ body {
 .prose-k code {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  background: #f4f4f4;
+  background: #181818;
   border: 1px solid var(--color-divider);
   border-radius: 4px;
   padding: 0.05em 0.3em;
@@ -107,3 +122,21 @@ body {
 .prose-k th, .prose-k td { border: 1px solid var(--color-line); padding: 4px 8px; text-align: left; }
 .prose-k th { background: var(--color-canvas); font-weight: 600; }
 .prose-k hr { border: 0; border-top: 1px solid var(--color-divider); }
+
+/* Quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+
+/* Paper shader layers: decoration only, never in the way. */
+.shader-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.shader-layer > * {
+  width: 100%;
+  height: 100%;
+}
