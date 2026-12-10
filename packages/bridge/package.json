@@ -1,0 +1,22 @@
+{
+  "name": "@kestrel/bridge",
+  "private": true,
+  "type": "module",
+  "description": "Local CLI subscription bridge for Kestrel: routes turns to claude, codex or gemini on your machine.",
+  "license": "MIT",
+  "bin": { "kestrel-bridge": "./index.ts" },
+  "scripts": {
+    "start": "node --experimental-strip-types index.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "cross-spawn": "^7.0.6",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/cross-spawn": "^6.0.6",
+    "@types/node": "^26.6.3",
+    "@types/ws": "^8.18.1",
+    "typescript": "^7.0.2"
+  }
+}
