@@ -176,6 +176,27 @@ export interface BridgePreference {
   cli: CliName
 }
 
+// ── Bot look (pixel avatar) ─────────────────────────────────────────────
+
+/** How a bot looks: one of the pixel bodies, and a hue anywhere on the colour wheel. */
+export interface BotLook {
+  shape: number
+  hue: number
+}
+
+export const BOT_SHAPE_COUNT = 12
+
+/** A valid look, or undefined. Shapes wrap, hues are whole degrees 0–359. */
+export function normalizeLook(v: unknown): BotLook | undefined {
+  if (!v || typeof v !== "object") return undefined
+  const { shape, hue } = v as Record<string, unknown>
+  if (typeof shape !== "number" || typeof hue !== "number" || !Number.isFinite(shape) || !Number.isFinite(hue)) return undefined
+  return {
+    shape: ((Math.round(shape) % BOT_SHAPE_COUNT) + BOT_SHAPE_COUNT) % BOT_SHAPE_COUNT,
+    hue: ((Math.round(hue) % 360) + 360) % 360,
+  }
+}
+
 // ── Bot state (broadcast from BotAgent to the browser) ──────────────────
 
 /** Never put secrets here: agent state is broadcast to every connection. */
@@ -183,6 +204,8 @@ export interface BotState {
   id: string
   name: string
   role: string
+  /** Chosen avatar. Without one, the avatar comes from the bot id. */
+  look?: BotLook
   status: BotStatus
   /** One line on the current task, shown on the rail and the board. */
   activeTask?: string
@@ -206,6 +229,7 @@ export interface BotSummary {
   id: string
   name: string
   role: string
+  look?: BotLook
   status: BotStatus
   activeTask?: string
   updatedAt: number

@@ -6,6 +6,7 @@
  */
 import type { UIMessage } from "ai"
 import type {
+  BotLook,
   ActionClass,
   BoardColumn,
   BotState,
@@ -18,6 +19,7 @@ import type {
   PermissionLevel,
   Routine,
 } from "@/shared/protocol"
+import { normalizeLook } from "@/shared/protocol"
 import { TAKEOVER_TOOL } from "@/shared/tools"
 import type { BotStub } from "../lib/bot-context"
 import type { HubStub } from "../lib/hub-context"
@@ -115,7 +117,7 @@ export class DemoStore {
     if (!bot) return
     const state = { ...bot.state, ...patch }
     this.setBot(id, { state })
-    const summary: BotSummary = { id, name: state.name, role: state.role, status: state.status, activeTask: state.activeTask, updatedAt: Date.now() }
+    const summary: BotSummary = { id, name: state.name, role: state.role, look: state.look, status: state.status, activeTask: state.activeTask, updatedAt: Date.now() }
     this.setHub({ bots: this.hub.bots.map((b) => (b.id === id ? summary : b)) })
   }
 
@@ -356,13 +358,14 @@ export class DemoStore {
   // ── Hub RPC (stands in for UserHub's agent.stub) ──────────────────────
 
   readonly hubStub = withFallback<HubStub>({
-    createBot: async ({ name, role }: { name: string; role?: string }) => {
+    createBot: async ({ name, role, look }: { name: string; role?: string; look?: BotLook }) => {
       const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "bot"
       let id = base
       for (let n = 2; this.bots[id]; n++) id = `${base}-${n}`
       const seed = newBotSeed(id, name.trim(), role?.trim() ?? "")
+      seed.state.look = normalizeLook(look)
       this.bots = { ...this.bots, [id]: { ...seed, status: "ready" } }
-      const summary: BotSummary = { id, name: seed.state.name, role: seed.state.role, status: "idle", updatedAt: Date.now() }
+      const summary: BotSummary = { id, name: seed.state.name, role: seed.state.role, look: seed.state.look, status: "idle", updatedAt: Date.now() }
       this.setHub({ bots: [...this.hub.bots, summary] })
       return summary
     },
@@ -424,12 +427,13 @@ export class DemoStore {
         const s = state()
         if (s) this.patchState(botId, { rules: { ...s.rules, [action as ActionClass]: level } })
       },
-      updateSettings: async (patch: { name?: string; role?: string; maxSteps?: number; bridge?: Partial<BotState["bridge"]> }) => {
+      updateSettings: async (patch: { name?: string; role?: string; look?: BotLook; maxSteps?: number; bridge?: Partial<BotState["bridge"]> }) => {
         const s = state()
         if (!s) return
         this.patchState(botId, {
           ...(patch.name !== undefined && { name: patch.name.trim() || s.name }),
           ...(patch.role !== undefined && { role: patch.role.trim() }),
+          ...(normalizeLook(patch.look) && { look: normalizeLook(patch.look) }),
           ...(patch.maxSteps !== undefined && { maxSteps: patch.maxSteps }),
           ...(patch.bridge && { bridge: { ...s.bridge, ...patch.bridge } }),
         })

@@ -7,6 +7,7 @@ import { useHub } from "../lib/hub-context"
 import { navigate, useBase } from "../lib/router"
 import { relativeTime } from "../lib/format"
 import { Button, Chip, Drawer, IconButton, Mono, SectionLabel, Segmented, TextArea, TextInput, cx } from "../lib/ui"
+import { BotLookPicker, lookFor } from "./BotAvatar"
 
 const LEVELS = [
   { value: "allow", label: "Allow" },
@@ -136,6 +137,7 @@ function Identity() {
   return (
     <section className="space-y-3 px-5 py-5">
       <SectionLabel>Identity</SectionLabel>
+      <BotLookPicker value={lookFor(state.id, state.look)} onChange={(look) => void agent.stub.updateSettings({ look })} />
       <label className="block">
         <span className="mb-1 block text-[12px] text-ink-2">Name</span>
         <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />

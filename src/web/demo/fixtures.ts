@@ -245,6 +245,7 @@ export function createSeed(now = Date.now()): DemoSeed {
   const scout: BotState = {
     id: "scout",
     name: "Scout",
+    look: { shape: 1, hue: 215 },
     role: "Watch competitor pricing pages and write a weekly brief with what changed and why it matters.",
     status: "needs_approval",
     activeTask: "Compare Q4 pricing across Acme, Northwind and Contoso",
@@ -273,6 +274,7 @@ export function createSeed(now = Date.now()): DemoSeed {
   const ledger: BotState = {
     id: "ledger",
     name: "Ledger",
+    look: { shape: 6, hue: 150 },
     role: "Download monthly invoices from vendor portals and reconcile them against the spreadsheet.",
     status: "needs_login",
     activeTask: "Download November invoices from the Northwind billing portal",
@@ -300,6 +302,7 @@ export function createSeed(now = Date.now()): DemoSeed {
   const triage: BotState = {
     id: "triage",
     name: "Triage",
+    look: { shape: 5, hue: 28 },
     role: "Read incoming support webhooks and open a ticket only for real outages.",
     status: "scheduled",
     activeTask: "Every 15 min · webhook on",
@@ -360,7 +363,7 @@ export function createSeed(now = Date.now()): DemoSeed {
   ]
 
   const hub: HubState = {
-    bots: [scout, ledger, triage].map((b) => ({ id: b.id, name: b.name, role: b.role, status: b.status, activeTask: b.activeTask, updatedAt: now - MIN })),
+    bots: [scout, ledger, triage].map((b) => ({ id: b.id, name: b.name, role: b.role, look: b.look, status: b.status, activeTask: b.activeTask, updatedAt: now - MIN })),
     board: [
       { id: "c1", botId: "scout", botName: "Scout", title: "Compare Q4 pricing across Acme, Northwind and Contoso", column: "needs_attention", detail: "Wants to run python diff_prices.py in the sandbox", source: "chat", createdAt: now - 12 * MIN, updatedAt: now - MIN },
       { id: "c2", botId: "ledger", botName: "Ledger", title: "Download November invoices from the Northwind billing portal", column: "needs_attention", detail: "Needs you to sign in to billing.northwind.io", source: "routine", createdAt: now - 20 * MIN, updatedAt: now - 30_000 },

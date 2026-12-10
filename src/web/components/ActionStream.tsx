@@ -111,7 +111,7 @@ export function ActionStream() {
       <header className="flex items-center gap-3 border-b border-divider px-5 py-3">
         {state ? (
           <>
-            <BotAvatar id={state.id} size={32} status={state.status} />
+            <BotAvatar id={state.id} look={state.look} size={32} status={state.status} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <h1 className="truncate text-[15px] font-semibold tracking-[-0.015em]">{state.name}</h1>

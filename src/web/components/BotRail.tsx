@@ -5,7 +5,7 @@ import type { BotSummary } from "@/shared/protocol"
 import { useHub } from "../lib/hub-context"
 import { linkProps, navigate, useBase } from "../lib/router"
 import { Button, SectionLabel, TextArea, TextInput, cx } from "../lib/ui"
-import { BotAvatar } from "./BotAvatar"
+import { BotAvatar, BotLookPicker, randomLook } from "./BotAvatar"
 
 /** Left rail: the roster with live status dots, each bot's active task, and "+ New Bot". */
 export function BotRail({ activeId }: { activeId?: string }) {
@@ -67,7 +67,7 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
         active ? "bg-raised ring-1 ring-line before:absolute before:top-2.5 before:bottom-2.5 before:-left-2 before:w-[3px] before:rounded-r-full before:bg-accent" : "hover:bg-hover"
       )}
     >
-      <BotAvatar id={bot.id} status={bot.status} className="mt-px" />
+      <BotAvatar id={bot.id} look={bot.look} status={bot.status} className="mt-px" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-medium text-ink">{bot.name}</span>
@@ -85,6 +85,7 @@ function NewBotForm({ onDone }: { onDone: () => void }) {
   const { agent } = useHub()
   const [name, setName] = useState("")
   const [role, setRole] = useState("")
+  const [look, setLook] = useState(randomLook)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -94,7 +95,7 @@ function NewBotForm({ onDone }: { onDone: () => void }) {
     setBusy(true)
     setError(null)
     try {
-      const bot = await agent.stub.createBot({ name, role })
+      const bot = await agent.stub.createBot({ name, role, look })
       onDone()
       navigate(`${base}/bots/${encodeURIComponent(bot.id)}`)
     } catch (err) {
@@ -106,6 +107,7 @@ function NewBotForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="space-y-2">
+      <BotLookPicker value={look} onChange={setLook} size="sm" />
       <TextInput autoFocus placeholder="Name, e.g. Scout" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
       <TextArea
         rows={2}

@@ -3,11 +3,37 @@ import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, Lay
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
-import { BotAvatar } from "./BotAvatar"
+import { BotAvatar, PixelBot } from "./BotAvatar"
 import { DitherEdge, Engraving, useImageAvailable } from "./Engraving"
-import type { BotStatus } from "@/shared/protocol"
+import type { BotLook, BotStatus } from "@/shared/protocol"
 
 const REPO_URL = "https://github.com/sumitttt4/Kestrel"
+
+// Fixed looks for the bots on this page, spread around the colour wheel.
+const LOOKS: Record<string, BotLook> = {
+  scout: { shape: 1, hue: 215 },
+  ledger: { shape: 6, hue: 150 },
+  triage: { shape: 5, hue: 28 },
+  docs: { shape: 3, hue: 270 },
+  builder: { shape: 11, hue: 190 },
+  watcher: { shape: 9, hue: 330 },
+  kestrel: { shape: 8, hue: 222 },
+}
+
+function Bot(props: Omit<React.ComponentProps<typeof BotAvatar>, "look">) {
+  return <BotAvatar {...props} look={LOOKS[props.id]} />
+}
+
+/** Every body, once, walking around the colour wheel. */
+function BotParade({ size = 44, className }: { size?: number; className?: string }) {
+  return (
+    <div className={cx("flex flex-wrap items-end justify-center gap-x-4 gap-y-2", className)}>
+      {Array.from({ length: 12 }, (_, i) => (
+        <PixelBot key={i} look={{ shape: i, hue: (i * 30 + 200) % 360 }} mouth={i % 3} size={size} className="motion-safe:transition-transform motion-safe:duration-200 hover:-translate-y-1" />
+      ))}
+    </div>
+  )
+}
 
 export function Landing() {
   return (
@@ -129,7 +155,7 @@ function ProductWindow() {
         </div>
         <div className="pointer-events-none absolute top-4 left-5 flex -space-x-1 sm:left-9">
           {DEMO_BOTS.map((b) => (
-            <BotAvatar key={b.name} id={b.name.toLowerCase()} size={28} className="rounded-lg ring-2 ring-brand" />
+            <Bot key={b.name} id={b.name.toLowerCase()} size={28} className="rounded-lg ring-2 ring-brand" />
           ))}
         </div>
         <div className="relative overflow-hidden rounded-2xl border border-black/30 bg-panel shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]">
@@ -147,7 +173,7 @@ function ProductWindow() {
               <div className="px-2 pt-1 pb-2 text-[11px] font-medium tracking-[0.04em] text-muted uppercase">Bots</div>
               {DEMO_BOTS.map((b, i) => (
                 <div key={b.name} className={cx("relative flex items-start gap-2.5 rounded-lg px-2 py-2", i === 0 && "bg-hover before:absolute before:inset-y-2 before:-left-2 before:w-0.5 before:rounded-full before:bg-accent")}>
-                  <BotAvatar id={b.name.toLowerCase()} size={26} status={b.status} />
+                  <Bot id={b.name.toLowerCase()} size={26} status={b.status} />
                   <div className="min-w-0">
                     <div className="text-[13px] font-medium">{b.name}</div>
                     <div className="truncate text-[11.5px] text-muted">{b.job}</div>
@@ -171,7 +197,7 @@ function ProductWindow() {
                   </div>
                 </div>
                 <div className="flex gap-2.5">
-                  <BotAvatar id="scout" size={22} />
+                  <Bot id="scout" size={22} />
                   <div className="min-w-0 rounded-xl border border-line bg-raised px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">
                     <span className="text-ink">Contoso raised Team from $25 to $29.</span> Acme and Northwind didn&apos;t change. Report saved.
                     <div className="mt-2 flex w-fit items-center gap-1.5 rounded-md border border-line bg-panel px-2 py-1 font-mono text-[11px] text-ink-2">
@@ -288,7 +314,7 @@ function Statement() {
         hand a bot the job
         <span className="mr-0.5 ml-2 inline-flex translate-y-[-0.06em] -space-x-1 align-middle">
           {["scout", "ledger", "triage"].map((id) => (
-            <BotAvatar key={id} id={id} size={36} className="rounded-lg ring-2 ring-canvas" />
+            <Bot key={id} id={id} size={36} className="rounded-lg ring-2 ring-canvas" />
           ))}
         </span>
         . it works in its own browser
@@ -321,13 +347,14 @@ function Jobs() {
       <div className="relative overflow-hidden rounded-[28px] bg-brand px-3 pt-16 pb-24 sm:px-12">
         <DitherEdge to="top" cell={7} className="absolute inset-x-0 top-0 h-12 opacity-60" />
         <DitherEdge to="bottom" cell={7} className="absolute inset-x-0 bottom-0 h-16" />
+        <BotParade size={40} className="relative mx-auto mb-10 max-w-[720px]" />
         <div className="relative mx-auto max-w-[880px] rounded-2xl border border-black/30 bg-panel p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)] sm:p-10">
           <h2 className="font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">give each bot a job.</h2>
           <p className="mt-3 text-[15px] text-ink-2">One bot, one job, one chat. Start with one and hire more as the work grows.</p>
           <div className="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-2">
             {ROLES.map((r) => (
               <div key={r.id} className="flex gap-3.5">
-                <BotAvatar id={r.id} size={32} />
+                <Bot id={r.id} size={32} />
                 <div>
                   <div className="text-[15px] font-semibold tracking-[-0.01em]">{r.name}</div>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{r.body}</p>
@@ -355,7 +382,7 @@ function Team() {
         <Tile title="its own browser" body="A real Chromium session it keeps between runs. Watch it live, and take the mouse when a site wants a password.">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[12px] whitespace-nowrap">
-              <BotAvatar id="ledger" size={18} /> ledger&apos;s browser
+              <Bot id="ledger" size={18} /> ledger&apos;s browser
               <span className="flex items-center gap-1 rounded-full bg-accent/15 px-1.5 py-px text-[10px] font-medium whitespace-nowrap text-accent-text">
                 <span className="size-1.5 rounded-full bg-dot-attention" /> needs you
               </span>
@@ -379,7 +406,7 @@ function Team() {
               ["docs", "weekly notes", "fridays at 16:00", false],
             ].map(([id, name, when, on]) => (
               <div key={name as string} className="flex items-center gap-2.5 rounded-lg border border-line bg-panel px-3 py-2">
-                <BotAvatar id={id as string} size={18} />
+                <Bot id={id as string} size={18} />
                 <div className="min-w-0 flex-1">
                   <div className="text-[12px] font-medium">{name}</div>
                   <div className="font-mono text-[10.5px] text-muted">{when}</div>
@@ -411,7 +438,7 @@ function Team() {
             ))}
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[12px]">
-            <BotAvatar id="scout" size={18} /> <span className="whitespace-nowrap">scout wants to run</span> <span className="hidden font-mono text-[11px] text-ink-2 sm:inline">diff_prices.py</span>
+            <Bot id="scout" size={18} /> <span className="whitespace-nowrap">scout wants to run</span> <span className="hidden font-mono text-[11px] text-ink-2 sm:inline">diff_prices.py</span>
             <span className="ml-auto rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-on-accent">approve</span>
           </div>
         </Tile>
@@ -428,7 +455,7 @@ function Team() {
                 <div className="space-y-1.5">
                   {(cards as string[][]).map(([id, t]) => (
                     <div key={t} className={cx("flex items-center gap-1.5 rounded-md border bg-raised px-1.5 py-1.5 text-[10.5px]", col === "needs you" ? "border-accent/50" : "border-line")}>
-                      <BotAvatar id={id} size={14} />
+                      <Bot id={id} size={14} />
                       <span className="truncate">{t}</span>
                     </div>
                   ))}
@@ -520,7 +547,7 @@ function HowItWorks() {
       widget: (
         <div className="grid w-fit grid-cols-3 gap-2">
           {["scout", "ledger", "triage", "docs", "builder", "watcher"].map((id) => (
-            <BotAvatar key={id} id={id} size={24} />
+            <Bot key={id} id={id} size={24} />
           ))}
         </div>
       ),
@@ -583,7 +610,7 @@ function Faq() {
           </a>
           .
         </p>
-        <BotAvatar id="kestrel" size={88} className="mt-10 hidden rounded-2xl lg:block" />
+        <Bot id="kestrel" size={112} tile={false} className="mt-10 hidden lg:flex" />
       </div>
       <div className="space-y-2">
         {FAQ.map((item, i) => (

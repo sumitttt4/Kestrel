@@ -24,12 +24,14 @@ import {
   DEFAULT_MAX_STEPS,
   DEFAULT_RULES,
   IDLE_BROWSER,
+  normalizeLook,
   parseBotInstance,
 } from "@/shared/protocol"
 import type {
   InstalledSkill,
   ArtifactRef,
   BoardColumn,
+  BotLook,
   BotState,
   BotStatus,
   BotSummary,
@@ -173,6 +175,7 @@ export class BotAgent extends Think<Env, BotState> {
       id: this.botId,
       name: this.state.name,
       role: this.state.role,
+      look: this.state.look,
       status: this.state.status,
       activeTask: this.state.activeTask,
       updatedAt: Date.now(),
@@ -190,8 +193,8 @@ export class BotAgent extends Think<Env, BotState> {
   // ── DO RPC from the hub ───────────────────────────────────────────────
 
   /** Called once by the hub when it creates the bot. */
-  async init(input: { id: string; name: string; role: string }) {
-    this.setState({ ...this.state, id: input.id, name: input.name, role: input.role })
+  async init(input: { id: string; name: string; role: string; look?: BotLook }) {
+    this.setState({ ...this.state, id: input.id, name: input.name, role: input.role, look: normalizeLook(input.look) })
     await this.workspace.fs.mkdir(INBOX, { recursive: true }).catch(() => undefined)
     await this.workspace.fs
       .writeFile(
@@ -633,8 +636,9 @@ export class BotAgent extends Think<Env, BotState> {
   }
 
   @callable()
-  async updateSettings(patch: { name?: string; role?: string; maxSteps?: number; bridge?: Partial<BridgePreference> }) {
+  async updateSettings(patch: { name?: string; role?: string; look?: BotLook; maxSteps?: number; bridge?: Partial<BridgePreference> }) {
     const next = { ...this.state }
+    if (patch.look !== undefined) next.look = normalizeLook(patch.look) ?? next.look
     if (typeof patch.name === "string" && patch.name.trim()) next.name = patch.name.trim().slice(0, 40)
     if (typeof patch.role === "string") next.role = patch.role.trim().slice(0, 600)
     if (typeof patch.maxSteps === "number") next.maxSteps = clampSteps(patch.maxSteps, DEFAULT_MAX_STEPS)

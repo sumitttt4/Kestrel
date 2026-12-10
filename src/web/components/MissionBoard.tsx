@@ -1,6 +1,6 @@
 import { CalendarClock, MessageSquare, Terminal, Webhook, X } from "lucide-react"
 import { BOARD_COLUMNS } from "@/shared/protocol"
-import type { BoardColumn, MissionCard } from "@/shared/protocol"
+import type { BoardColumn, BotLook, MissionCard } from "@/shared/protocol"
 import { useHub } from "../lib/hub-context"
 import { navigate, useBase } from "../lib/router"
 import { relativeTime } from "../lib/format"
@@ -58,7 +58,7 @@ export function MissionBoard() {
               <div className="min-h-0 flex-1 space-y-2 overflow-auto p-2.5">
                 {cards.length === 0 && <div className="px-1 py-6 text-center text-[12px] text-muted">Nothing here</div>}
                 {cards.map((card) => (
-                  <Card key={card.id} card={card} onDismiss={() => void agent.stub.dismissCard(card.id)} />
+                  <Card key={card.id} card={card} look={state.bots.find((b) => b.id === card.botId)?.look} onDismiss={() => void agent.stub.dismissCard(card.id)} />
                 ))}
               </div>
             </section>
@@ -69,7 +69,7 @@ export function MissionBoard() {
   )
 }
 
-function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void }) {
+function Card({ card, look, onDismiss }: { card: MissionCard; look?: BotLook; onDismiss: () => void }) {
   const base = useBase()
   const Icon = SOURCE_ICON[card.source]
   return (
@@ -98,7 +98,7 @@ function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void })
       </div>
       {card.detail && <div className="mt-1 line-clamp-2 text-[12px] text-ink-2">{card.detail}</div>}
       <div className="mt-2 flex items-center gap-1.5 text-[11.5px] text-muted">
-        <BotAvatar id={card.botId} size={18} />
+        <BotAvatar id={card.botId} look={look} size={18} />
         <span className="truncate text-ink-2">{card.botName}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
           <Icon size={12} />
