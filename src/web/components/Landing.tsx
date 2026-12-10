@@ -3,6 +3,7 @@ import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, Lay
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
+import { ShimmeringText } from "./ui/shimmering-text"
 import { BotAvatar, PixelBot } from "./BotAvatar"
 import { DitherEdge, Engraving, useImageAvailable } from "./Engraving"
 import type { BotLook, BotStatus } from "@/shared/protocol"
@@ -292,7 +293,7 @@ function ProductWindow() {
               </div>
 
               <div className="flex items-center gap-3 border-t border-divider px-3 py-2 text-[11px] text-muted">
-                <span>Reading the Team plan</span>
+                <ShimmeringText text="Reading the Team plan" />
                 <span className="h-1 flex-1 overflow-hidden rounded-full bg-line">
                   <span className="block h-full w-2/3 rounded-full bg-accent" />
                 </span>

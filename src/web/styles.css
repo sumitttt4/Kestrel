@@ -86,9 +86,13 @@ body {
   color: #0a0a0a;
 }
 
-:focus-visible {
-  outline: 2px solid #ededed;
-  outline-offset: 2px;
+/* Keyboard focus ring. In the base layer so a component's own focus style
+   (e.g. `outline-none` plus a `line-focus` border) wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-line-focus);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,4 +184,25 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .k-marquee { animation: none; }
+}
+
+/* Shimmering text (components/ui/shimmering-text.tsx): a light band sweeps
+   across muted text while a bot works. Plain muted text with reduced motion. */
+@keyframes k-shimmer {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+.k-shimmer {
+  color: transparent;
+  background-image:
+    linear-gradient(90deg, transparent calc(50% - var(--k-spread)), var(--k-shine, var(--color-ink)), transparent calc(50% + var(--k-spread))),
+    linear-gradient(var(--k-base, var(--color-muted)), var(--k-base, var(--color-muted)));
+  background-size: 250% 100%, auto;
+  background-repeat: no-repeat, padding-box;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: k-shimmer var(--k-duration, 2.4s) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-shimmer { animation: none; color: var(--k-base, var(--color-muted)); background: none; }
 }

@@ -20,6 +20,9 @@ Re-clone if missing: `git clone --depth 1 <url> _refs/<name>`.
 **Clean-room rule:** write all code from scratch. Do NOT bring over Kumo UI,
 TanStack Start, inbound email, Web Push, PWA, Linux containers, `AppLive`,
 OAuth/MCP server, or the installer.
+Exception: components adapted from `elevenlabs/ui` (MIT, clone to `_refs/elevenlabs-ui`)
+live in `src/web/components/ui/`, restyled onto our tokens, with a credit header.
+Use them where they fit (chat scroll, working indicator); skip the audio/voice ones.
 
 ## Verified stack (from `_refs/coworkers/pnpm-lock.yaml`, Dec 2026)
 | Package | Version |

@@ -1,4 +1,6 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
+import { Conversation, ConversationContent, ConversationScrollButton } from "./ui/conversation"
+import { ShimmeringText } from "./ui/shimmering-text"
 import type { UIMessage } from "ai"
 import { Markdown } from "../lib/markdown"
 import {
@@ -85,27 +87,6 @@ function originOf(message: UIMessage) {
 export function ActionStream() {
   const { state, chat, busy } = useBot()
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const scroller = useRef<HTMLDivElement>(null)
-  const pinned = useRef(true)
-
-  // Keep the newest step in view unless the user scrolled up. Content keeps
-  // growing after a render (markdown, tables, expanding steps), so follow
-  // size changes too, not just new messages.
-  useLayoutEffect(() => {
-    const el = scroller.current
-    if (el && pinned.current) el.scrollTop = el.scrollHeight
-  }, [chat.messages])
-  useEffect(() => {
-    const el = scroller.current
-    const content = el?.firstElementChild
-    if (!el || !content) return
-    const ro = new ResizeObserver(() => {
-      if (pinned.current) el.scrollTop = el.scrollHeight
-    })
-    ro.observe(content)
-    return () => ro.disconnect()
-  }, [])
-
   return (
     <section className="flex h-full min-w-0 flex-col bg-panel">
       <header className="flex items-center gap-3 border-b border-divider px-5 py-3">
@@ -128,30 +109,26 @@ export function ActionStream() {
         )}
       </header>
 
-      <div
-        ref={scroller}
-        onScroll={(e) => {
-          const el = e.currentTarget
-          pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
-        }}
-        className="min-h-0 flex-1 overflow-y-auto"
-      >
-        <div className="mx-auto max-w-[720px] px-6 py-6">
-          {chat.messages.length === 0 && state && <Starter name={state.name} role={state.role} />}
-          <ol className="space-y-6">
-            {chat.messages.map((m) => (
-              <li key={m.id}>{m.role === "user" ? <UserTurn message={m} /> : <AssistantTurn message={m} />}</li>
-            ))}
-          </ol>
-          {busy && <Thinking />}
-          {chat.error && (
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
-              <CircleAlert size={14} className="mt-0.5 shrink-0" />
-              <span>{chat.error.message || "Something went wrong."}</span>
-            </div>
-          )}
-        </div>
-      </div>
+      <Conversation>
+        <ConversationContent scrollClassName="overscroll-contain">
+          <div className="mx-auto max-w-[720px] px-6 py-6">
+            {chat.messages.length === 0 && state && <Starter name={state.name} role={state.role} />}
+            <ol className="space-y-6">
+              {chat.messages.map((m) => (
+                <li key={m.id}>{m.role === "user" ? <UserTurn message={m} /> : <AssistantTurn message={m} />}</li>
+              ))}
+            </ol>
+            {busy && <Thinking name={state?.name} />}
+            {chat.error && (
+              <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
+                <CircleAlert size={14} className="mt-0.5 shrink-0" />
+                <span>{chat.error.message || "Something went wrong."}</span>
+              </div>
+            )}
+          </div>
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
 
       <Composer />
       {state && <BotSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />}
@@ -231,15 +208,10 @@ const AssistantTurn = memo(function AssistantTurn({ message }: { message: UIMess
   )
 })
 
-function Thinking() {
+function Thinking({ name }: { name?: string }) {
   return (
-    <div className="mt-5 flex items-center gap-2 text-[12.5px] text-muted">
-      <span className="flex gap-1">
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="size-1 animate-pulse rounded-full bg-muted" style={{ animationDelay: `${i * 150}ms` }} />
-        ))}
-      </span>
-      Working
+    <div className="mt-5 text-[12.5px]" role="status">
+      <ShimmeringText text={name ? `${name} is working…` : "Working…"} />
     </div>
   )
 }

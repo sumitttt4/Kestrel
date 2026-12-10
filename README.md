@@ -204,7 +204,7 @@ To use the bridge for a bot, open the bot's settings and turn on **Prefer my loc
 
 ## Credits
 
-The architecture is inspired by [fayazara/coworkers](https://github.com/fayazara/coworkers) by Fayaz Ahmed, released under the MIT License, which served as the blueprint. All code in this repository was written from scratch. The landing page's structure takes cues from DuskBot; no code, styles, art or copy were reused.
+The architecture is inspired by [fayazara/coworkers](https://github.com/fayazara/coworkers) by Fayaz Ahmed, released under the MIT License, which served as the blueprint. All code in this repository was written from scratch, except two small components adapted from [elevenlabs/ui](https://github.com/elevenlabs/ui) (MIT, © 2025 Eleven Labs Inc.): the chat's stick-to-bottom `Conversation` (built on StackBlitz's MIT-licensed `use-stick-to-bottom`) and `ShimmeringText`, both in `src/web/components/ui/`. The landing page's structure takes cues from DuskBot; no code, styles, art or copy were reused.
 
 ## License
 
