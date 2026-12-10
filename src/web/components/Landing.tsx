@@ -3,7 +3,7 @@ import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, Lay
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
-import { CodeBlock, REPO_URL, SiteNav, useScrollToHash } from "./Site"
+import { CodeBlock, HAS_APP, REPO_URL, SiteNav, useScrollToHash } from "./Site"
 import { ShimmeringText } from "./ui/shimmering-text"
 import { BotAvatar, PixelBot } from "./BotAvatar"
 import { DitherEdge, Engraving, useImageAvailable } from "./Engraving"
@@ -872,7 +872,7 @@ function Footer() {
               <Wordmark className="text-white" />
               <p className="mt-3 max-w-[30ch] text-white/75">A team of AI bots you can watch work, on your own Cloudflare account.</p>
             </div>
-            <FooterCol title="product" links={[["Live demo", "/demo", true], ["Docs", "/docs", true], ["Free vs. cloud", "#run"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
+            <FooterCol title="product" links={[["Live demo", "/demo", true], ["Docs", "/docs", true], ["Free vs. cloud", "#run"], ["Questions", "#faq"], ...(HAS_APP ? [["Sign in", "/app", true] as [string, string, boolean]] : [])]} />
             <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", "/docs#deploy", true], ["Report an issue", `${REPO_URL}/issues`]]} />
           </div>
           <div className="mt-10 flex flex-col gap-1.5 border-t border-white/20 pt-5 font-mono text-[11px] text-white/65">
@@ -881,6 +881,16 @@ function Footer() {
               Architecture inspired by{" "}
               <a className="underline underline-offset-2 hover:text-white" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
                 fayazara/coworkers
+              </a>
+            </span>
+            <span>
+              UI components from{" "}
+              <a className="underline underline-offset-2 hover:text-white" href="https://rareui.com" target="_blank" rel="noreferrer">
+                Rare UI
+              </a>{" "}
+              and{" "}
+              <a className="underline underline-offset-2 hover:text-white" href="https://github.com/elevenlabs/ui" target="_blank" rel="noreferrer">
+                ElevenLabs UI
               </a>
             </span>
           </div>

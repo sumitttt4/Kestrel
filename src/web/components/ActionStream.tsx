@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react"
 import { Conversation, ConversationContent, ConversationScrollButton } from "./ui/conversation"
 import { ShimmeringText } from "./ui/shimmering-text"
+import { FluidOrb } from "./ui/fluid-orb"
 import type { UIMessage } from "ai"
 import { Markdown } from "../lib/markdown"
 import {
@@ -20,13 +21,14 @@ import {
   X,
 } from "lucide-react"
 import { ACTION_LABEL, STATUS_LABEL } from "@/shared/protocol"
+import type { BotLook } from "@/shared/protocol"
 import { TAKEOVER_TOOL, MONO_FIELDS, approvalCard, toolSummary, toolFields, toolTitle } from "@/shared/tools"
 import { useBot } from "../lib/bot-context"
 import { useHub } from "../lib/hub-context"
 import { summarizeOutput, relativeTime } from "../lib/format"
 import { Button, Chip, IconButton, Mono, cx } from "../lib/ui"
 import { BotSettings } from "./BotSettings"
-import { BotAvatar } from "./BotAvatar"
+import { BotAvatar, lookFor } from "./BotAvatar"
 
 // ── Message parts ───────────────────────────────────────────────────────
 
@@ -112,13 +114,13 @@ export function ActionStream() {
       <Conversation>
         <ConversationContent scrollClassName="overscroll-contain">
           <div className="mx-auto max-w-[720px] px-6 py-6">
-            {chat.messages.length === 0 && state && <Starter name={state.name} role={state.role} />}
+            {chat.messages.length === 0 && state && <Starter name={state.name} role={state.role} tint={botTint(state.id, state.look)} />}
             <ol className="space-y-6">
               {chat.messages.map((m) => (
                 <li key={m.id}>{m.role === "user" ? <UserTurn message={m} /> : <AssistantTurn message={m} />}</li>
               ))}
             </ol>
-            {busy && <Thinking name={state?.name} />}
+            {busy && <Thinking name={state?.name} tint={state ? botTint(state.id, state.look) : undefined} />}
             {chat.error && (
               <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
                 <CircleAlert size={14} className="mt-0.5 shrink-0" />
@@ -136,7 +138,12 @@ export function ActionStream() {
   )
 }
 
-function Starter({ name, role }: { name: string; role: string }) {
+/** The bot's body colour, for the orbs. */
+function botTint(id: string, look?: BotLook) {
+  return `hsl(${lookFor(id, look).hue} 70% 58%)`
+}
+
+function Starter({ name, role, tint }: { name: string; role: string; tint: string }) {
   const { chat } = useBot()
   const ideas = [
     "Read the Cloudflare Agents docs and save a one-page summary to /workspace",
@@ -145,6 +152,7 @@ function Starter({ name, role }: { name: string; role: string }) {
   ]
   return (
     <div className="mb-8">
+      <FluidOrb size={56} color={tint} className="mb-4" />
       <div className="font-display text-[24px] leading-tight font-semibold tracking-[-0.035em]">{name} is ready.</div>
       <p className="mt-1.5 max-w-[52ch] text-[13.5px] text-ink-2">
         {role || "Give it a job in plain words."} It has a workspace, a sandboxed shell and a browser. Risky steps come to you as cards.
@@ -208,9 +216,10 @@ const AssistantTurn = memo(function AssistantTurn({ message }: { message: UIMess
   )
 })
 
-function Thinking({ name }: { name?: string }) {
+function Thinking({ name, tint }: { name?: string; tint?: string }) {
   return (
-    <div className="mt-5 text-[12.5px]" role="status">
+    <div className="mt-5 flex items-center gap-2 text-[12.5px]" role="status">
+      <FluidOrb size={16} color={tint} />
       <ShimmeringText text={name ? `${name} is working…` : "Working…"} />
     </div>
   )

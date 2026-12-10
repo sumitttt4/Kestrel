@@ -23,6 +23,11 @@ OAuth/MCP server, or the installer.
 Exception: components adapted from `elevenlabs/ui` (MIT, clone to `_refs/elevenlabs-ui`)
 live in `src/web/components/ui/`, restyled onto our tokens, with a credit header.
 Use them where they fit (chat scroll, working indicator); skip the audio/voice ones.
+Also `FluidOrb` from Rare UI (`swamimalode07/rare-ui`, clone to `_refs/rare-ui`): MIT +
+Commons Clause + Attribution. Keep its licence header in the file and the visible
+rareui.com credit in the landing footer and README; never sell or redistribute it alone.
+When a new UI component is needed, look in these libraries first and adapt it onto our
+tokens rather than writing one from scratch; check each component's licence first.
 
 ## Verified stack (from `_refs/coworkers/pnpm-lock.yaml`, Dec 2026)
 | Package | Version |

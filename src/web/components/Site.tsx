@@ -9,6 +9,12 @@ import { Wordmark } from "./Brand"
 export const REPO_URL = "https://github.com/sumitttt4/Kestrel"
 
 /**
+ * False in the static Pages build (`vite build --mode static`), which has no
+ * Worker: there /app only redirects to /demo, so "Sign in" would mislead.
+ */
+export const HAS_APP = import.meta.env.MODE !== "static"
+
+/**
  * The top bar of the public pages. On the landing page the section links
  * are in-page anchors; elsewhere they go back to "/" and scroll there.
  */
@@ -30,9 +36,11 @@ export function SiteNav({ page }: { page: "landing" | "docs" }) {
           <a href={REPO_URL} className={cx(item, "hidden sm:block")} target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a {...linkProps("/app")} className={cx(item, "hidden md:block")}>
-            Sign in
-          </a>
+          {HAS_APP && (
+            <a {...linkProps("/app")} className={cx(item, "hidden md:block")}>
+              Sign in
+            </a>
+          )}
           <a {...linkProps("/demo")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 font-semibold whitespace-nowrap text-on-accent transition-colors duration-150 hover:bg-accent-hover">
             Try live demo
           </a>
