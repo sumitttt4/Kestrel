@@ -22,7 +22,7 @@ export function SiteNav({ page }: { page: "landing" | "docs" }) {
   const anchor = (id: string) => (page === "landing" ? { href: `#${id}` } : linkProps(`/#${id}`))
   const item = "rounded-md px-3 py-1.5 text-ink-2 transition-colors hover:text-ink"
   return (
-    <header className="sticky top-0 z-30 border-b border-divider bg-canvas">
+    <header className={cx("top-0 z-30 border-b border-divider bg-canvas", page === "docs" ? "sticky" : "relative")}>
       <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-6">
         <a {...linkProps("/")} aria-label="Kestrel home" className="rounded-md">
           <Wordmark />
