@@ -50,6 +50,7 @@ export function Landing() {
       <HowItWorks />
       <RunIt />
       <Faq />
+      <ClosingCta />
       <Footer />
     </div>
   )
@@ -827,10 +828,31 @@ function Faq() {
   )
 }
 
+/** The closing call to action, on its own on the dark page above the footer. */
+function ClosingCta() {
+  return (
+    <section className="mx-auto max-w-[1120px] px-6 pb-36 text-center">
+      <h2 className="mx-auto max-w-[14ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">
+        hire your first bot in a minute
+      </h2>
+      <p className="mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed text-ink-2">
+        Old plumbing, new work: one Worker and two Durable Objects on your own Cloudflare account.
+      </p>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+          Try live demo <ArrowRight size={16} />
+        </a>
+        <a {...linkProps("/docs")} className="inline-flex h-12 items-center gap-2 rounded-xl border border-line px-5 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-hover">
+          <KeyRound size={16} /> Self-host guide
+        </a>
+      </div>
+    </section>
+  )
+}
+
 /**
- * The closing call to action and the footer: one blue band with the whole
- * aqueduct as its backdrop. The picture's empty sky on the right holds the
- * text, so there is no dark strip under it.
+ * The footer: one blue band with the whole aqueduct as its backdrop. The
+ * picture's empty sky on the right holds the links.
  */
 function Footer() {
   const art = useImageAvailable(FOOTER_ART.src) === true
@@ -845,28 +867,11 @@ function Footer() {
       )}
       <div
         className={cx(
-          "relative px-6 pt-32 pb-10",
-          art ? "lg:flex lg:min-h-[56.25vw] lg:flex-col lg:justify-between lg:pr-[6vw] lg:pl-[59vw]" : "mx-auto max-w-[1120px]",
+          "relative px-6 pt-28 pb-10",
+          art ? "lg:flex lg:min-h-[40vw] lg:flex-col lg:justify-end lg:pr-[6vw] lg:pl-[59vw]" : "mx-auto max-w-[1120px]",
         )}
       >
-        <div className={cx("text-center", art && "lg:text-left")}>
-          <h2 className={cx("mx-auto max-w-[14ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[60px]", art && "lg:mx-0")}>
-            hire your first bot in a minute
-          </h2>
-          <p className={cx("mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed text-white/80", art && "lg:mx-0")}>
-            Old plumbing, new work: one Worker and two Durable Objects on your own Cloudflare account.
-          </p>
-          <div className={cx("mt-8 flex flex-wrap justify-center gap-3", art && "lg:justify-start")}>
-            <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
-              Try live demo <ArrowRight size={16} />
-            </a>
-            <a {...linkProps("/docs")} className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
-              <KeyRound size={16} /> Self-host guide
-            </a>
-          </div>
-        </div>
-
-        <div className="mt-20 text-[13px]">
+        <div className="text-[13px]">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
             <div className="col-span-2 sm:col-span-1">
               <Wordmark className="text-white" />
