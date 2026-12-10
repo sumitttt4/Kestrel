@@ -4,8 +4,8 @@ import { STATUS_LABEL } from "@/shared/protocol"
 import type { BotSummary } from "@/shared/protocol"
 import { useHub } from "../lib/hub-context"
 import { linkProps, navigate, useBase } from "../lib/router"
-import { Button, SectionLabel, StatusDot, TextArea, TextInput, cx } from "../lib/ui"
-import { initials } from "../lib/format"
+import { Button, SectionLabel, TextArea, TextInput, cx } from "../lib/ui"
+import { BotAvatar } from "./BotAvatar"
 
 /** Left rail: the roster with live status dots, each bot's active task, and "+ New Bot". */
 export function BotRail({ activeId }: { activeId?: string }) {
@@ -63,16 +63,11 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
       {...linkProps(`${base}/bots/${encodeURIComponent(bot.id)}`)}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "group flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150",
-        active ? "bg-raised ring-1 ring-line" : "hover:bg-hover"
+        "group relative flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150",
+        active ? "bg-raised ring-1 ring-line before:absolute before:top-2.5 before:bottom-2.5 before:-left-2 before:w-[3px] before:rounded-r-full before:bg-accent" : "hover:bg-hover"
       )}
     >
-      <span className="relative mt-px flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-raised text-[11px] font-semibold text-ink">
-        {initials(bot.name)}
-        <span className="absolute -right-[3px] -bottom-[3px] flex rounded-full ring-2 ring-canvas">
-          <StatusDot status={bot.status} />
-        </span>
-      </span>
+      <BotAvatar id={bot.id} status={bot.status} className="mt-px" />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-[13px] font-medium text-ink">{bot.name}</span>

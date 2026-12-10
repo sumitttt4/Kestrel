@@ -5,7 +5,7 @@ import { useHub } from "../lib/hub-context"
 import { linkProps, matchRoute, navigate, useBase, usePath } from "../lib/router"
 import { relativeTime } from "../lib/format"
 import { Empty, Mono, Segmented, cx } from "../lib/ui"
-import { KestrelMark } from "./Brand"
+import { Wordmark } from "./Brand"
 import { Workbench } from "./Workbench"
 
 // Loaded on demand: most sessions live in the Workbench.
@@ -35,8 +35,8 @@ export function Shell({ badge }: { badge?: ReactNode }) {
   return (
     <div className="flex h-full flex-col">
       <header className="flex h-12 shrink-0 items-center gap-4 border-b border-line bg-panel px-4">
-        <a {...linkProps("/")} className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em]">
-          <KestrelMark size={18} /> kestrel
+        <a {...linkProps("/")} aria-label="Kestrel home">
+          <Wordmark className="text-[14.5px]" />
         </a>
         <Segmented
           size="sm"

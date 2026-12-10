@@ -61,13 +61,17 @@ One Worker (`src/server.ts`) serves the SPA, `/agents/*` WebSockets, `/api/hooks
 - Screens read `useHub()` / `useBot()` from `lib/hub-context` and `lib/bot-context` only. `/app` fills them from the live WebSockets (`lib/hub.tsx`, `lib/bot.tsx`); the public `/demo` fills them from an in-memory store (`src/web/demo/`). Screens must never import `agents/react` or call `fetch` directly, and links use `useBase()` so they work under both `/app` and `/demo`.
 
 ## Design system (strict)
-- **Dark mode only.** Canvas `#0A0A0A`, panels `#101010`, text `#EDEDED` / `#A1A1A1` / muted `#6E6E73`, borders `1px #232323`, dividers `#1B1B1B`. Neutral greys, no blue or purple cast. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.
-- Status dots: idle gray, working emerald, needs approval/login amber, scheduled slate.
+- **Dark mode only.** Canvas `#0A0A0A`, panels `#0F0F0F`, raised `#161616`, text `#EDEDED` / `#A3A3A3` / muted `#7A7A7A`, borders `1px #242424`. Greys stay neutral. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.
+- **Brand colour is blue** (`accent` `#3466E8`, `accent-text` for blue text on dark, `on-accent` white). Use it for the logo, primary calls to action, section kickers, the active bot and anything that needs the user. No orange or yellow anywhere. Avatar and illustration tints are cool only (`tint-sky/azure/teal/sage/steel`).
+- Status dots: idle gray, working emerald, needs approval/login blue (`dot-attention`), scheduled light gray, error red.
 - Fonts: **Inter** (UI and body) + **Manrope** (`font-display`, large headlines only) + **JetBrains Mono** (paths, SHAs, code, tool args). No Geist, no DM Sans.
 - Surfaces step up canvas → panel → `raised` (cards, bubbles, inputs). Focus borders use `line-focus`, not white.
 - **Paper shaders** (`@paper-design/shaders-react`, wrapped in `src/web/lib/shaders.tsx`): minimal, nearly invisible texture only (`Grain` behind hero sections, `Dots` in empty panes). Near-black greys, slow or static, masked to fade out, `pointer-events: none`, still when reduced motion is on.
-- **Banned:** purple/blue gradients, glassmorphism (including backdrop blur), neon, emoji in chrome, raw JSON in the conversation stream.
-- Icons: `lucide-react`. Resizable 3-pane split. A clear focus shift on `needs_login` (amber ring plus Browser tab).
+- **Banned:** big colour gradients (a faint blue Grain wash is fine), glassmorphism (including backdrop blur), neon, emoji in chrome, raw JSON in the conversation stream.
+- Logo: `KestrelMark` in `components/Brand.tsx` (a hovering kestrel on a blue tile); `public/favicon.svg` matches it.
+- Landing hero and footer are full-bleed `bg-brand` bands with whole halftone engravings from `public/art/`, recoloured into a blue duotone by an SVG filter (`components/Engraving.tsx`; each picture's backdrop maps exactly onto `--color-brand`), joined to the dark page by a dithered `DitherEdge`. Without the files they fall back to centred text.
+- Bot avatars: generated robot faces (`components/BotAvatar.tsx`), stable per bot id. No initials, no uploaded images.
+- Icons: `lucide-react`. Resizable 3-pane split. A clear focus shift on `needs_login` (blue ring plus Browser tab).
 - Landing-page *inspiration* (structure only) is from duskbot: big tight-tracked lowercase headline, a live product "window" demo under the hero, short sections ("give each bot a job", "bring the AI you already pay for", "how it works", FAQ, closing CTA). Use our own palette and copy.
 
 ## Milestones

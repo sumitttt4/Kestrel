@@ -5,6 +5,7 @@ import { useHub } from "../lib/hub-context"
 import { navigate, useBase } from "../lib/router"
 import { relativeTime } from "../lib/format"
 import { Button, IconButton, cx } from "../lib/ui"
+import { BotAvatar } from "./BotAvatar"
 
 const COLUMN_DOT: Record<BoardColumn, string> = {
   queued: "bg-dot-scheduled",
@@ -97,9 +98,12 @@ function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void })
       </div>
       {card.detail && <div className="mt-1 line-clamp-2 text-[12px] text-ink-2">{card.detail}</div>}
       <div className="mt-2 flex items-center gap-1.5 text-[11.5px] text-muted">
-        <Icon size={12} />
-        <span className="truncate">{card.botName}</span>
-        <span className="ml-auto shrink-0">{relativeTime(card.updatedAt)}</span>
+        <BotAvatar id={card.botId} size={18} />
+        <span className="truncate text-ink-2">{card.botName}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          <Icon size={12} />
+          {relativeTime(card.updatedAt)}
+        </span>
       </div>
     </div>
   )

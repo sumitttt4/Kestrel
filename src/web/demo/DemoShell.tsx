@@ -100,7 +100,7 @@ function DemoBadge({ onReset }: { onReset: () => void }) {
   return (
     <div className="flex min-w-0 items-center gap-1" data-testid="demo-badge">
       <span className="inline-flex h-7 min-w-0 items-center gap-2 rounded-full border border-line bg-raised px-2.5 text-[12px] font-medium whitespace-nowrap text-ink-2">
-        <span className="size-1.5 shrink-0 rounded-full bg-dot-scheduled" />
+        <span className="size-1.5 shrink-0 rounded-full bg-accent" />
         <span className="truncate">
           Interactive demo<span className="hidden text-muted md:inline"> · Simulated state</span>
         </span>

@@ -22,8 +22,9 @@ import { TAKEOVER_TOOL, MONO_FIELDS, approvalCard, toolSummary, toolFields, tool
 import { useBot } from "../lib/bot-context"
 import { useHub } from "../lib/hub-context"
 import { summarizeOutput, relativeTime } from "../lib/format"
-import { Button, Chip, IconButton, Mono, StatusDot, cx } from "../lib/ui"
+import { Button, Chip, IconButton, Mono, cx } from "../lib/ui"
 import { BotSettings } from "./BotSettings"
+import { BotAvatar } from "./BotAvatar"
 
 // ── Message parts ───────────────────────────────────────────────────────
 
@@ -110,7 +111,7 @@ export function ActionStream() {
       <header className="flex items-center gap-3 border-b border-divider px-5 py-3">
         {state ? (
           <>
-            <StatusDot status={state.status} />
+            <BotAvatar id={state.id} size={32} status={state.status} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <h1 className="truncate text-[15px] font-semibold tracking-[-0.015em]">{state.name}</h1>
@@ -515,7 +516,7 @@ function Composer() {
               label="Send"
               onClick={send}
               disabled={!text.trim()}
-              className="bg-ink text-canvas hover:bg-ink-hover hover:text-canvas disabled:bg-line disabled:text-muted"
+              className="bg-accent text-on-accent hover:bg-accent-hover hover:text-on-accent disabled:bg-line disabled:text-muted"
             >
               <ArrowUp size={14} />
             </IconButton>

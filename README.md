@@ -64,6 +64,10 @@ pnpm build
 pnpm check:demo
 ```
 
+### Landing art
+
+The hero and footer use two halftone engravings on a flat blue background, shown whole and recoloured into the site's blue duotone in the browser (`src/web/components/Engraving.tsx`). Put them at `public/art/statue.jpg` (the statue with a laptop) and `public/art/aqueduct.jpg` (the aqueduct with cables). If you swap in other art, set its backdrop luminance (`sky`) in `Landing.tsx` so the backdrop blends into the band. Without the files, the hero and footer fall back to centred text on blue.
+
 ## Run it
 
 You need Node 22+, pnpm 10, and a Cloudflare account with Workers AI and Browser Run.

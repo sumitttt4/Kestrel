@@ -23,10 +23,6 @@ export function shortSha(sha: string) {
   return sha ? sha.slice(0, 7) : "unversioned"
 }
 
-export function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?"
-}
 
 /** Human summary of a tool result, never raw JSON. */
 export function summarizeOutput(output: unknown): { text?: string; pre?: string; error?: string } {

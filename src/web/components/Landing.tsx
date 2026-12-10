@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { ArrowRight, Check, ChevronDown, GitBranch as Github, Globe, Hand, KeyRound, LayoutGrid, Lock, Terminal } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, Eye, GitBranch as Github, Globe, Hand, Hammer, Inbox, KeyRound, LayoutGrid, Lock, Search, Terminal } from "lucide-react"
 import { linkProps } from "../lib/router"
-import { StatusDot, cx } from "../lib/ui"
-import { Grain } from "../lib/shaders"
-import { KestrelMark } from "./Brand"
+import { cx } from "../lib/ui"
+import { Wordmark } from "./Brand"
+import { BotAvatar } from "./BotAvatar"
+import { DitherEdge, Engraving, useImageAvailable } from "./Engraving"
 import type { BotStatus } from "@/shared/protocol"
 
 const REPO_URL = "https://github.com/sumitttt4/Kestrel"
@@ -19,18 +20,8 @@ export function Landing() {
       <BringYourAI />
       <HowItWorks />
       <Faq />
-      <Closing />
       <Footer />
     </div>
-  )
-}
-
-function Wordmark() {
-  return (
-    <span className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.02em]">
-      <KestrelMark />
-      kestrel
-    </span>
   )
 }
 
@@ -49,7 +40,7 @@ function Nav() {
           <a {...linkProps("/app")} className="hidden rounded-md px-3 py-1.5 text-ink-2 hover:text-ink md:block">
             Sign in
           </a>
-          <a {...linkProps("/demo")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium whitespace-nowrap text-canvas hover:bg-ink-hover">
+          <a {...linkProps("/demo")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-semibold whitespace-nowrap transition-colors duration-150 bg-accent text-on-accent hover:bg-accent-hover">
             Try live demo
           </a>
         </nav>
@@ -58,32 +49,52 @@ function Nav() {
   )
 }
 
+// Halftone engravings, recoloured into a blue duotone at full size (see Engraving).
+// `sky` is the luminance of each picture's flat backdrop.
+const HERO_ART = { src: "/art/statue.jpg", sky: 0.7215, alt: "An engraved Roman statue sitting on a bench, working on a laptop" }
+const FOOTER_ART = { src: "/art/aqueduct.jpg", sky: 0.356, alt: "An engraved Roman aqueduct carrying network cables into a server rack" }
+
 function Hero() {
+  const art = useImageAvailable(HERO_ART.src)
+  const split = art === true
   return (
-    <div className="relative overflow-hidden">
-    <Grain className="-top-14" shape="blob" fade="bottom" />
-    <section className="relative z-10 mx-auto max-w-[1120px] px-6 pt-20 pb-12 text-center sm:pt-28">
-      <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[12px] text-ink-2">
-        <span className="size-1.5 rounded-full bg-dot-working" />
-        Open source · runs on your Cloudflare account
+    <section className="relative overflow-hidden bg-brand text-white">
+      {split && (
+        <Engraving
+          {...HERO_ART}
+          className="pointer-events-none absolute bottom-0 left-0 hidden h-full w-auto max-w-none [mask-image:linear-gradient(to_right,black_50%,transparent_92%)] lg:block"
+        />
+      )}
+      <div className={cx("relative mx-auto max-w-[1120px] px-6 pt-20 pb-28 sm:pt-24", split ? "lg:grid lg:min-h-[640px] lg:grid-cols-2 lg:items-center lg:pt-16 lg:pb-32 xl:min-h-[700px]" : "text-center")}>
+        <div className={cx(split ? "text-center lg:col-start-2 lg:text-left" : "mx-auto max-w-[760px]")}>
+          <div className="mb-6 text-[12px] font-semibold tracking-[0.12em] text-white/75 uppercase">Open source · runs on your Cloudflare account</div>
+          <h1 className={cx("mx-auto max-w-[14ch] font-display text-[52px] leading-[0.98] font-semibold tracking-[-0.055em] sm:text-[76px]", split && "lg:mx-0 lg:max-w-[11ch] lg:text-[72px]")}>
+            ai teammates you can <span className="text-brand-ink">watch</span> work
+          </h1>
+          <p className={cx("mx-auto mt-6 max-w-[50ch] text-[17px] leading-relaxed text-white/80", split && "lg:mx-0")}>
+            Kestrel gives each bot a job, a workspace and a real browser. You see every step, approve anything risky,
+            and take the wheel when a site wants your password.
+          </p>
+          <div className={cx("mt-9 flex flex-wrap items-center justify-center gap-3", split && "lg:justify-start")}>
+            <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
+              Try live demo <ArrowRight size={16} />
+            </a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
+              <Github size={16} /> Deploy your own
+            </a>
+          </div>
+          <ul className={cx("mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[13.5px] text-white/80", split && "lg:justify-start")}>
+            {["Your Cloudflare account", "Approve anything risky", "Bring your own CLI"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <Check size={14} /> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <h1 className="mx-auto max-w-[14ch] font-display text-[52px] leading-[0.98] font-semibold tracking-[-0.055em] sm:text-[80px]">
-        ai teammates you can watch work
-      </h1>
-      <p className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
-        Kestrel gives each bot a job, a workspace and a real browser. You see every step, approve anything risky,
-        and take the wheel when a site wants your password.
-      </p>
-      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
-          Try live demo <ArrowRight size={16} />
-        </a>
-        <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
-          <Github size={16} /> Deploy your own
-        </a>
-      </div>
+      {split && <Engraving {...HERO_ART} className="pointer-events-none -mt-16 block h-[300px] w-full object-cover object-left sm:h-[380px] lg:hidden" />}
+      <DitherEdge to="bottom" className="absolute bottom-0 left-0 h-14" />
     </section>
-    </div>
   )
 }
 
@@ -111,7 +122,7 @@ function ProductWindow() {
             <div className="px-2 pt-1 pb-2 text-[11px] font-medium tracking-[0.04em] text-muted uppercase">Bots</div>
             {DEMO_BOTS.map((b, i) => (
               <div key={b.name} className={cx("flex items-start gap-2.5 rounded-lg px-2 py-2", i === 0 && "bg-hover")}>
-                <StatusDot status={b.status} className="mt-1.5" />
+                <BotAvatar id={b.name.toLowerCase()} size={26} status={b.status} />
                 <div className="min-w-0">
                   <div className="text-[13px] font-medium">{b.name}</div>
                   <div className="truncate text-[11.5px] text-muted">{b.job}</div>
@@ -142,9 +153,9 @@ function ProductWindow() {
               <div className="h-4 w-1/3 rounded bg-line" />
               <div className="grid grid-cols-3 gap-3">
                 {["Starter", "Team", "Scale"].map((t, i) => (
-                  <div key={t} className={cx("rounded-lg border bg-panel p-3", i === 1 ? "border-ink" : "border-line")}>
+                  <div key={t} className={cx("rounded-lg border p-3", i === 1 ? "border-accent/60 bg-accent/[0.06]" : "border-line bg-panel")}>
                     <div className="text-[11.5px] text-ink-2">{t}</div>
-                    <div className="mt-1 text-[18px] font-semibold tracking-[-0.02em]">${[9, 29, 99][i]}</div>
+                    <div className={cx("mt-1 text-[18px] font-semibold tracking-[-0.02em]", i === 1 && "text-accent-text")}>${[9, 29, 99][i]}</div>
                     <div className="mt-3 space-y-1.5">
                       <div className="h-1.5 rounded bg-line" />
                       <div className="h-1.5 w-2/3 rounded bg-line" />
@@ -177,7 +188,7 @@ function DemoStep({ title, detail, note }: { title: string; detail: string; note
 function SectionHead({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="max-w-[640px]">
-      <div className="text-[12px] font-medium tracking-[0.04em] text-muted uppercase">{kicker}</div>
+      <div className="text-[12px] font-semibold tracking-[0.06em] text-accent-text uppercase">{kicker}</div>
       <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">{title}</h2>
       {children && <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{children}</p>}
     </div>
@@ -186,10 +197,10 @@ function SectionHead({ kicker, title, children }: { kicker: string; title: strin
 
 function Jobs() {
   const jobs = [
-    { name: "Researcher", job: "Reads the web, saves sources to its workspace, writes the brief." },
-    { name: "Watcher", job: "Checks a page every hour and only wakes when something changed." },
-    { name: "Inbox runner", job: "Gets webhooks from your tools and acts on the ones that matter." },
-    { name: "Builder", job: "Writes and runs code in a sandbox. Every file shows up as an artifact." },
+    { name: "Researcher", icon: Search, tint: "bg-tint-sky/12 text-tint-sky", job: "Reads the web, saves sources to its workspace, writes the brief." },
+    { name: "Watcher", icon: Eye, tint: "bg-tint-azure/12 text-tint-azure", job: "Checks a page every hour and only wakes when something changed." },
+    { name: "Inbox runner", icon: Inbox, tint: "bg-tint-teal/12 text-tint-teal", job: "Gets webhooks from your tools and acts on the ones that matter." },
+    { name: "Builder", icon: Hammer, tint: "bg-tint-sage/12 text-tint-sage", job: "Writes and runs code in a sandbox. Every file shows up as an artifact." },
   ]
   return (
     <section className="border-t border-divider">
@@ -199,8 +210,11 @@ function Jobs() {
           session, so it gets better at the one thing you hired it for.
         </SectionHead>
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {jobs.map((j) => (
-            <div key={j.name} className="rounded-xl border border-line bg-panel p-5">
+          {jobs.map(({ icon: Icon, ...j }) => (
+            <div key={j.name} className="rounded-xl border border-line bg-panel p-5 transition-colors duration-150 hover:border-line-strong">
+              <div className={cx("mb-4 flex size-9 items-center justify-center rounded-lg", j.tint)}>
+                <Icon size={16} />
+              </div>
               <div className="text-[15px] font-semibold tracking-[-0.01em]">{j.name}</div>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">{j.job}</p>
             </div>
@@ -225,7 +239,7 @@ function Safety() {
         <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
           {items.map(({ icon: Icon, title, body }) => (
             <div key={title} className="flex gap-4">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-accent/25 bg-accent/10 text-accent-text">
                 <Icon size={16} />
               </div>
               <div>
@@ -253,7 +267,7 @@ function BringYourAI() {
             <Terminal size={13} /> your machine
           </div>
           <pre className="overflow-x-auto px-4 py-4">
-            <span className="text-muted">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
+            <span className="text-accent">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
             <span className="text-muted">found </span>claude, codex{"\n"}
             <span className="text-muted">connected </span>to kestrel as you{"\n"}
             <span className="text-dot-working">ready </span>waiting for work
@@ -278,7 +292,7 @@ function HowItWorks() {
         <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.title} className="rounded-xl border border-line bg-canvas p-5">
-              <div className="font-mono text-[12px] text-muted">0{i + 1}</div>
+              <div className="font-mono text-[12px] font-medium text-accent-text">0{i + 1}</div>
               <div className="mt-3 text-[15px] font-semibold tracking-[-0.01em]">{s.title}</div>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
             </li>
@@ -320,37 +334,56 @@ function Faq() {
   )
 }
 
-function Closing() {
-  return (
-    <section className="relative overflow-hidden border-t border-divider">
-      <Grain shape="wave" fade="edges" />
-      <div className="relative z-10 mx-auto max-w-[1120px] px-6 py-28 text-center">
-        <h2 className="mx-auto max-w-[16ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">hire your first bot in a minute</h2>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
-            Try live demo <ArrowRight size={16} />
-          </a>
-          <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
-            <KeyRound size={16} /> Self-host guide
-          </a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
+/** The closing call to action and the footer, on a blue band with the aqueduct. */
 function Footer() {
+  const art = useImageAvailable(FOOTER_ART.src) === true
   return (
-    <footer className="border-t border-divider">
-      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-6 py-8 text-[12.5px] text-muted">
-        <Wordmark />
-        <span>
-          MIT licensed. Architecture inspired by{" "}
-          <a className="underline underline-offset-2 hover:text-ink" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
-            fayazara/coworkers
-          </a>
-          .
-        </span>
+    <footer>
+      <section className="relative overflow-hidden bg-brand text-white">
+        <DitherEdge to="top" className="absolute top-0 left-0 h-14" />
+        {art && (
+          <Engraving
+            {...FOOTER_ART}
+            className="pointer-events-none absolute bottom-0 left-0 hidden h-[88%] w-auto max-w-none [mask-image:linear-gradient(to_right,black_50%,transparent_95%)] lg:block"
+          />
+        )}
+        <div className={cx("relative mx-auto max-w-[1120px] px-6 pt-32 pb-24", art ? "lg:grid lg:min-h-[560px] lg:grid-cols-2 lg:items-center" : "text-center")}>
+          <div className={cx(art ? "text-center lg:col-start-2 lg:text-left" : "mx-auto max-w-[640px]")}>
+            <h2 className={cx("mx-auto max-w-[14ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[60px]", art && "lg:mx-0")}>
+              hire your first bot in a minute
+            </h2>
+            <p className={cx("mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed text-white/80", art && "lg:mx-0")}>
+              Old plumbing, new work: one Worker and two Durable Objects on your own Cloudflare account.
+            </p>
+            <div className={cx("mt-8 flex flex-wrap justify-center gap-3", art && "lg:justify-start")}>
+              <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
+                Try live demo <ArrowRight size={16} />
+              </a>
+              <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
+                <KeyRound size={16} /> Self-host guide
+              </a>
+            </div>
+          </div>
+        </div>
+        {art && <Engraving {...FOOTER_ART} className="pointer-events-none block h-[220px] w-full object-cover object-left-bottom sm:h-[300px] lg:hidden" />}
+      </section>
+      <div className="bg-canvas">
+        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-[12.5px] text-muted">
+          <Wordmark className="text-ink" />
+          <nav className="flex items-center gap-5">
+            <a href="#how" className="hover:text-ink">How it works</a>
+            <a href="#faq" className="hover:text-ink">FAQ</a>
+            <a {...linkProps("/demo")} className="hover:text-ink">Demo</a>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-ink">GitHub</a>
+          </nav>
+          <span>
+            MIT licensed. Architecture inspired by{" "}
+            <a className="underline underline-offset-2 hover:text-ink" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
+              fayazara/coworkers
+            </a>
+            .
+          </span>
+        </div>
       </div>
     </footer>
   )
