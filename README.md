@@ -139,6 +139,16 @@ Use `pnpm run deploy`, not `pnpm deploy` (that one is a pnpm builtin).
 4. If you use webhooks or the local bridge, add a **Bypass** policy for `/api/hooks/*` and `/api/bridge`. Those callers can't sign in to Access; the Worker checks their own per-bot token or `BRIDGE_SECRET` first.
 5. Set `ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`) and `ACCESS_AUD` (the application's AUD tag) in `cloudflare.config.ts`, then deploy again. From then on each signed-in email gets its own hub and bots.
 
+### Static preview on Cloudflare Pages
+
+The landing page and `/demo` run entirely in the browser, so they can be hosted for free without the Worker:
+
+```bash
+pnpm run build:static
+```
+
+This builds into `dist-static/` with no Cloudflare credentials. In Pages, set the build command to `pnpm run build:static` and the output directory to `dist-static`. Its `_redirects` sends `/app` to `/demo`, since the real workbench needs the Worker; Pages serves `index.html` for every other route on its own.
+
 ### Configuration
 
 Plain variables are set in `cloudflare.config.ts`:

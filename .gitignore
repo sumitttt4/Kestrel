@@ -1,6 +1,7 @@
 _refs/
 node_modules/
 dist/
+dist-static/
 .dev.vars
 .dev.vars.*
 !.dev.vars.example

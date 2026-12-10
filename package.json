@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
+    "build:static": "vite build --mode static && node scripts/static-redirects.mjs",
     "preview": "cf build && vite preview",
     "deploy": "cf deploy",
     "test": "vitest run",
