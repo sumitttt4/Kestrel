@@ -34,6 +34,7 @@ import type {
   BotStatus,
   BotSummary,
   BridgePreference,
+  CliName,
   FileContent,
   FileNode,
   GatekeeperDecision,
@@ -48,10 +49,10 @@ import type { TakeoverEvent } from "@/shared/takeover"
 import { createChromium, createDriveTools, createQuickReadTools } from "./browser-tools"
 import type { BrowserHost, QuickEngine } from "./browser-tools"
 import type { BrowserRuntime } from "@cloudflare/think/tools/browser"
-import { LoopGuard, clampSteps } from "./guards"
+import { LoopGuard, clampSteps, clipToolText } from "./guards"
 import { WORKSPACE_ROOT, fileStamp, taskLine, workspacePath } from "./text"
 import { encodeHookToken, hookPath, newSecret } from "./hooks"
-import { languageModel, pickModelId, runGatekeeper } from "./models"
+import { languageModel, pickModelId, routeTurn, runGatekeeper } from "./models"
 import { skillsContext } from "./skills"
 import type { UserHub } from "./user-hub"
 
@@ -319,12 +320,33 @@ export class BotAgent extends Think<Env, BotState> {
     if (this.background) {
       config.model = languageModel(this.env, pickModelId(this.env, true), this.modelTags(this.#origin))
     }
-    return { ...config, ...(await this.routeOverride(ctx, text)) }
+    return { ...config, ...(await this.routeOverride(ctx, text, config)) }
   }
 
-  /** Hook for the local bridge router (milestone 6). */
-  protected async routeOverride(_ctx: TurnContext, _text: string): Promise<Partial<TurnConfig>> {
-    return {}
+  /**
+   * Local bridge routing. When the user prefers their local CLI and this
+   * turn is heavy work, the model is told to hand the task to `local_cli`
+   * first. If the bridge is offline or the CLI fails, the tool says so and
+   * the cloud model does the work itself: that is the fallback.
+   */
+  protected async routeOverride(ctx: TurnContext, text: string, config: TurnConfig): Promise<Partial<TurnConfig>> {
+    const pref = this.state.bridge
+    if (ctx.continuation || !pref.preferLocal || this.background) return {}
+    const status = await (await this.hub()).bridgeStatus().catch(() => null)
+    const route = routeTurn({
+      preferLocal: pref.preferLocal,
+      bridgeOnline: Boolean(status?.online),
+      cliAvailable: Boolean(status?.clis.includes(pref.cli)),
+      background: this.background,
+      text,
+    })
+    if (route.kind !== "local") return {}
+    return {
+      instructions:
+        `${config.instructions ?? ""}\n\nRouting: ${route.reason}. The user prefers their local ${pref.cli} CLI for work like this. ` +
+        `Call local_cli first with the complete task, including any context it needs (it cannot see this chat or /workspace). ` +
+        `Then check and summarize its result. If local_cli reports that it is offline or failed, do the work yourself.`,
+    }
   }
 
   override async onChatResponse() {
@@ -433,9 +455,49 @@ export class BotAgent extends Think<Env, BotState> {
     }
   }
 
-  /** Hook for the local CLI tool (milestone 6). */
+  /** Hand a task to the user's local claude / codex / gemini CLI. */
   protected bridgeTools(): ToolSet {
-    return {}
+    return {
+      local_cli: tool({
+        description:
+          "Run a self-contained task on the user's own machine with their local AI CLI (claude, codex or gemini), in an isolated temp folder. " +
+          "It cannot see this chat or /workspace, so include everything it needs. Output is saved to /workspace/local/. " +
+          "If it reports offline or failed, do the work yourself.",
+        inputSchema: z.object({
+          task: z.string().min(1).max(20_000).describe("The full, self-contained instructions."),
+          cli: z.enum(CLI_NAMES).optional().describe("Which CLI. Defaults to the bot's preferred CLI."),
+        }),
+        execute: async ({ task, cli }) => this.runLocal(task, cli ?? this.state.bridge.cli),
+      }),
+    }
+  }
+
+  protected async runLocal(task: string, cli: CliName) {
+    const hub = await this.hub()
+    let stream: ReadableStream<string>
+    try {
+      stream = (await hub.runOnBridge({ botId: this.botId, cli, prompt: task })) as ReadableStream<string>
+    } catch (err) {
+      const message = String(err instanceof Error ? err.message : err)
+      return { status: "offline" as const, message: `${message} Do the work yourself with the cloud tools.` }
+    }
+    let output = ""
+    try {
+      const reader = stream.getReader()
+      for (;;) {
+        const { value, done } = await reader.read()
+        if (done) break
+        output += value
+        if (output.length > 400_000) output = output.slice(-400_000)
+      }
+    } catch (err) {
+      const message = String(err instanceof Error ? err.message : err)
+      if (!output) return { status: "failed" as const, message: `${message} Do the work yourself with the cloud tools.` }
+      output += `\n[stopped: ${message}]`
+    }
+    const file = `local/${fileStamp()}-${cli}.md`
+    await this.saveFile(file, `# ${cli} run\n\n## Task\n\n${task}\n\n## Output\n\n${output}`)
+    return { status: "done" as const, cli, savedTo: `${WORKSPACE_ROOT}/${file}`, output: clipToolText(output) }
   }
 
   protected botTools(): ToolSet {
