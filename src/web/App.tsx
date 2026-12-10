@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { BookOpen } from "lucide-react"
+import { BookOpen, Puzzle } from "lucide-react"
 import { HubProvider, useHub, useViewer } from "./lib/hub"
 import { linkProps, matchRoute, usePath } from "./lib/router"
 import { relativeTime } from "./lib/format"
@@ -7,6 +7,7 @@ import { Empty, Mono, Segmented, cx } from "./lib/ui"
 import { navigate } from "./lib/router"
 import { KestrelMark, Landing } from "./components/Landing"
 import { MissionBoard } from "./components/MissionBoard"
+import { SkillDrawer } from "./components/SkillDrawer"
 import { Workbench } from "./components/Workbench"
 
 export function App() {
@@ -29,6 +30,8 @@ function AppShell() {
 function Signed() {
   const route = matchRoute(usePath())
   const { state } = useHub()
+  const [skillsOpen, setSkillsOpen] = useState(false)
+  const botId = route.name === "workbench" ? route.botId : undefined
   const waiting = state.bots.filter((b) => b.status === "needs_approval" || b.status === "needs_login").length
 
   // The tab title tells you when a bot is waiting.
@@ -60,10 +63,17 @@ function Signed() {
           onChange={(v) => navigate(v === "board" ? "/app/board" : "/app")}
         />
         <div className="ml-auto flex items-center gap-2">
+          <button
+            onClick={() => setSkillsOpen(true)}
+            className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 text-[12px] font-medium text-ink-2 hover:text-ink"
+          >
+            <Puzzle size={12} /> Skills{state.skills.length > 0 && <span className="text-muted">{state.skills.length}</span>}
+          </button>
           <BridgePill />
         </div>
       </header>
-      <main className="min-h-0 flex-1">{route.name === "board" ? <MissionBoard /> : <Workbench botId={route.name === "workbench" ? route.botId : undefined} />}</main>
+      <main className="min-h-0 flex-1">{route.name === "board" ? <MissionBoard /> : <Workbench botId={botId} />}</main>
+      <SkillDrawer open={skillsOpen} onClose={() => setSkillsOpen(false)} botId={botId} />
     </div>
   )
 }

@@ -27,6 +27,7 @@ import {
   parseBotInstance,
 } from "@/shared/protocol"
 import type {
+  InstalledSkill,
   ArtifactRef,
   BoardColumn,
   BotState,
@@ -51,6 +52,7 @@ import { LoopGuard, clampSteps } from "./guards"
 import { WORKSPACE_ROOT, fileStamp, taskLine, workspacePath } from "./text"
 import { encodeHookToken, hookPath, newSecret } from "./hooks"
 import { languageModel, pickModelId, runGatekeeper } from "./models"
+import { skillsContext } from "./skills"
 import type { UserHub } from "./user-hub"
 
 
@@ -288,9 +290,16 @@ export class BotAgent extends Think<Env, BotState> {
     return [...parts, ...extra].filter(Boolean).join("\n\n")
   }
 
-  /** Hook for later sections (skills, bridge) to add prompt context. */
+  /** Skills pinned to this bot, as fenced reference text. */
   protected async extraContext(): Promise<string[]> {
-    return []
+    try {
+      const hub = await this.hub()
+      const skills = (await hub.skillsFor(this.botId)) as InstalledSkill[]
+      return skillsContext(skills, this.botId)
+    } catch (err) {
+      console.warn("skills unavailable", String(err))
+      return []
+    }
   }
 
   override async beforeTurn(ctx: TurnContext): Promise<TurnConfig> {

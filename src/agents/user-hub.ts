@@ -15,10 +15,13 @@ import type {
   CliName,
   HubEvent,
   HubState,
+  InstalledSkill,
   MissionCard,
+  SkillPreview,
 } from "@/shared/protocol"
 import type { BotAgent } from "./bot-agent"
 import { upsertCard } from "@/shared/board"
+import { MAX_SKILLS, SkillError, fetchPinned, inspectSkill, skillsForBot, toInstalled } from "./skills"
 
 const MAX_BOTS = 24
 const BRIDGE_JOB_TIMEOUT_MS = 10 * 60_000
@@ -124,6 +127,60 @@ export class UserHub extends Agent<Env, HubState> {
   @callable()
   async dismissCard(cardId: string) {
     this.setState({ ...this.state, board: this.state.board.filter((c) => c.id !== cardId) })
+  }
+
+  // ── Skills (read-only, commit-pinned) ─────────────────────────────────
+
+  /** Look at a skill source without installing it. Reads SKILL.md only. */
+  @callable()
+  async inspectSkill(input: { source: string; pick?: string }): Promise<{ preview: SkillPreview } | { error: string; candidates: string[] }> {
+    try {
+      return { preview: await inspectSkill(input.source, input.pick) }
+    } catch (err) {
+      if (err instanceof SkillError) return { error: err.message, candidates: err.candidates }
+      return { error: `Couldn't inspect that source: ${String(err instanceof Error ? err.message : err)}`, candidates: [] }
+    }
+  }
+
+  /**
+   * Pin a previewed skill. The hub re-fetches it at the exact commit and
+   * checks the digest, so the browser can't hand it altered content.
+   */
+  @callable()
+  async installSkill(input: { source: string; commit: string; path?: string; digest: string; scope: "all" | string[] }) {
+    const scope = this.cleanScope(input.scope)
+    const preview = await fetchPinned(input)
+    const skill = toInstalled(preview, scope)
+    const existing = this.state.skills.find((s) => s.id === skill.id)
+    if (!existing && this.state.skills.length >= MAX_SKILLS) throw new Error(`You can pin up to ${MAX_SKILLS} skills.`)
+    // Re-pinning merges scopes rather than dropping bots.
+    if (existing) skill.scope = mergeScope(existing.scope, scope)
+    const skills = existing ? this.state.skills.map((s) => (s.id === skill.id ? skill : s)) : [...this.state.skills, skill]
+    this.setState({ ...this.state, skills })
+    return { id: skill.id }
+  }
+
+  @callable()
+  async setSkillScope(id: string, scope: "all" | string[]) {
+    const clean = this.cleanScope(scope)
+    this.setState({ ...this.state, skills: this.state.skills.map((s) => (s.id === id ? { ...s, scope: clean } : s)) })
+  }
+
+  @callable()
+  async removeSkill(id: string) {
+    this.setState({ ...this.state, skills: this.state.skills.filter((s) => s.id !== id) })
+  }
+
+  /** DO RPC from a bot: the skills pinned to it. */
+  async skillsFor(botId: string): Promise<InstalledSkill[]> {
+    return skillsForBot(this.state.skills, botId)
+  }
+
+  protected cleanScope(scope: "all" | string[]): "all" | string[] {
+    if (scope === "all") return "all"
+    if (!Array.isArray(scope)) throw new Error("Scope must be 'all' or a list of bot ids.")
+    const known = new Set(this.state.bots.map((b) => b.id))
+    return [...new Set(scope.filter((id) => typeof id === "string" && known.has(id)))]
   }
 
   // ── Local CLI bridge ──────────────────────────────────────────────────
@@ -272,4 +329,9 @@ export class UserHub extends Agent<Env, HubState> {
       },
     })
   }
+}
+
+function mergeScope(a: "all" | string[], b: "all" | string[]): "all" | string[] {
+  if (a === "all" || b === "all") return "all"
+  return [...new Set([...a, ...b])]
 }
