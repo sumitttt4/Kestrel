@@ -6,6 +6,7 @@ import {
   fetchPinned,
   inspectSkill,
   isScript,
+  skillFetch,
   parseFrontmatter,
   parseSkillSource,
   skillsContext,
@@ -159,5 +160,52 @@ describe("skillsContext", () => {
     const big = { ...base, skillMd: "x".repeat(50_000) }
     const total = skillsContext([big, { ...big, id: "2" }], "bot-a").join("").length
     expect(total).toBeLessThan(25_000)
+  })
+})
+
+describe("skillFetch", () => {
+  function recorder(redirects: Record<string, string> = {}) {
+    const seen: { url: string; ua: string | null; auth: string | null }[] = []
+    const f = (async (url: string, init: RequestInit) => {
+      const h = new Headers(init.headers)
+      seen.push({ url, ua: h.get("user-agent"), auth: h.get("authorization") })
+      if (redirects[url]) return new Response(null, { status: 302, headers: { location: redirects[url] } })
+      return Response.json({ sha: SHA })
+    }) as typeof fetch
+    return { f, seen }
+  }
+
+  it("always sends a User-Agent (GitHub 403s Workers requests without one)", async () => {
+    const { f, seen } = recorder()
+    await skillFetch(f)("https://api.github.com/repos/a/b/commits/HEAD")
+    await skillFetch(f)("https://x.dev/.well-known/agent-skills/index.json")
+    expect(seen.every((s) => s.ua?.startsWith("kestrel-skills"))).toBe(true)
+  })
+
+  it("sends GITHUB_TOKEN only to GitHub hosts", async () => {
+    const { f, seen } = recorder()
+    const gf = skillFetch({ fetch: f, githubToken: "tok" })
+    await gf("https://api.github.com/repos/a/b")
+    await gf(`https://raw.githubusercontent.com/a/b/${SHA}/SKILL.md`)
+    await gf("https://evil.example/.well-known/agent-skills/index.json")
+    expect(seen.map((s) => s.auth)).toEqual(["Bearer tok", "Bearer tok", null])
+  })
+
+  it("drops the token when a redirect leaves GitHub", async () => {
+    const { f, seen } = recorder({ "https://api.github.com/repos/a/b": "https://elsewhere.example/x" })
+    await skillFetch({ fetch: f, githubToken: "tok" })("https://api.github.com/repos/a/b")
+    expect(seen).toMatchObject([{ auth: "Bearer tok" }, { url: "https://elsewhere.example/x", auth: null }])
+  })
+
+  it("every inspect request carries the User-Agent", async () => {
+    const calls: (string | null)[] = []
+    const { f } = fakeGitHub()
+    const spy = (async (url: string, init: RequestInit) => {
+      calls.push(new Headers(init?.headers).get("user-agent"))
+      return f(url, init)
+    }) as typeof fetch
+    await inspectSkill("acme/skills", undefined, spy)
+    expect(calls.length).toBe(3)
+    expect(calls.every(Boolean)).toBe(true)
   })
 })

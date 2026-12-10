@@ -135,7 +135,7 @@ export class UserHub extends Agent<Env, HubState> {
   @callable()
   async inspectSkill(input: { source: string; pick?: string }): Promise<{ preview: SkillPreview } | { error: string; candidates: string[] }> {
     try {
-      return { preview: await inspectSkill(input.source, input.pick) }
+      return { preview: await inspectSkill(input.source, input.pick, this.skillFetchOptions()) }
     } catch (err) {
       if (err instanceof SkillError) return { error: err.message, candidates: err.candidates }
       return { error: `Couldn't inspect that source: ${String(err instanceof Error ? err.message : err)}`, candidates: [] }
@@ -149,7 +149,7 @@ export class UserHub extends Agent<Env, HubState> {
   @callable()
   async installSkill(input: { source: string; commit: string; path?: string; digest: string; scope: "all" | string[] }) {
     const scope = this.cleanScope(input.scope)
-    const preview = await fetchPinned(input)
+    const preview = await fetchPinned(input, this.skillFetchOptions())
     const skill = toInstalled(preview, scope)
     const existing = this.state.skills.find((s) => s.id === skill.id)
     if (!existing && this.state.skills.length >= MAX_SKILLS) throw new Error(`You can pin up to ${MAX_SKILLS} skills.`)
@@ -169,6 +169,12 @@ export class UserHub extends Agent<Env, HubState> {
   @callable()
   async removeSkill(id: string) {
     this.setState({ ...this.state, skills: this.state.skills.filter((s) => s.id !== id) })
+  }
+
+  /** GITHUB_TOKEN is optional: set it as a secret to lift GitHub's rate limit. */
+  protected skillFetchOptions() {
+    const token = (this.env as unknown as { GITHUB_TOKEN?: unknown }).GITHUB_TOKEN
+    return { githubToken: typeof token === "string" ? token : undefined }
   }
 
   /** DO RPC from a bot: the skills pinned to it. */

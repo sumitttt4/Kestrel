@@ -160,18 +160,59 @@ export function chooseSkillDir(skillFiles: string[], want: { path?: string; skil
 
 type Fetch = typeof fetch
 
-const GH_HEADERS = { accept: "application/vnd.github+json", "user-agent": "kestrel-skills", "x-github-api-version": "2022-11-28" }
+export const USER_AGENT = "kestrel-skills (+https://github.com/sumitttt4/Kestrel)"
+/** Hosts that may receive GITHUB_TOKEN. Never sent anywhere else. */
+const GITHUB_HOSTS = new Set(["api.github.com", "raw.githubusercontent.com"])
+
+export interface SkillFetchOptions {
+  fetch?: Fetch
+  /** Optional token: raises GitHub's rate limit and allows private repos. */
+  githubToken?: string
+}
+
+/**
+ * Every outbound request goes through here. Workers sends no User-Agent by
+ * default and GitHub answers those with 403, so one is always set.
+ */
+export function skillFetch(opts: SkillFetchOptions | Fetch = {}): Fetch {
+  const o = typeof opts === "function" ? { fetch: opts } : opts
+  const base = o.fetch ?? fetch
+  const token = o.githubToken?.trim()
+  const request = async (input: string, init: RequestInit = {}, hops = 0): Promise<Response> => {
+    const url = new URL(input)
+    const headers = new Headers(init.headers)
+    headers.set("user-agent", USER_AGENT)
+    const github = url.protocol === "https:" && GITHUB_HOSTS.has(url.hostname)
+    if (token && github) headers.set("authorization", `Bearer ${token}`)
+    else headers.delete("authorization")
+    // Redirects are followed by hand so the token only ever goes to GitHub.
+    const res = await base(url.href, { ...init, headers, redirect: "manual" })
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null
+    if (!location) return res
+    if (hops >= 3) throw new SkillError("Too many redirects.")
+    const next = new URL(location, url)
+    if (next.protocol !== "https:") throw new SkillError("Refusing a redirect to a non-https URL.")
+    return request(next.href, init, hops + 1)
+  }
+  return ((input: string, init?: RequestInit) => request(input, init)) as Fetch
+}
+
+const GH_HEADERS = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }
 
 async function getJson<T>(f: Fetch, url: string, what: string): Promise<T> {
   const res = await f(url, { headers: GH_HEADERS })
   if (res.status === 404) throw new SkillError(`${what} not found.`)
-  if (res.status === 403 || res.status === 429) throw new SkillError("GitHub rate limit reached. Try again in a few minutes.")
+  if (res.status === 401) throw new SkillError("GitHub rejected GITHUB_TOKEN. Check or remove it.")
+  if (res.status === 403 || res.status === 429) {
+    const limited = res.headers.get("x-ratelimit-remaining") === "0" || res.status === 429
+    throw new SkillError(limited ? "GitHub rate limit reached. Set GITHUB_TOKEN or try again later." : `GitHub refused the request (HTTP ${res.status}).`)
+  }
   if (!res.ok) throw new SkillError(`${what}: HTTP ${res.status}.`)
   return (await res.json()) as T
 }
 
 async function getText(f: Fetch, url: string, limit = MAX_SKILL_MD) {
-  const res = await f(url, { headers: { "user-agent": "kestrel-skills" }, redirect: "follow" })
+  const res = await f(url)
   if (!res.ok) throw new SkillError(`Couldn't read ${url}: HTTP ${res.status}.`)
   const text = await res.text()
   if (text.length > limit * 2) throw new SkillError("SKILL.md is too large to pin.")
@@ -230,7 +271,7 @@ interface WellKnownEntry {
 }
 
 async function fromWellKnown(src: Extract<SkillSource, { kind: "well-known" }>, f: Fetch): Promise<SkillPreview> {
-  const res = await f(src.indexUrl, { headers: { accept: "application/json", "user-agent": "kestrel-skills" } })
+  const res = await f(src.indexUrl, { headers: { accept: "application/json" } })
   if (!res.ok) throw new SkillError(`No skill index at ${src.indexUrl} (HTTP ${res.status}).`)
   const index = (await res.json().catch(() => null)) as { skills?: WellKnownEntry[] } | WellKnownEntry[] | null
   const entries = (Array.isArray(index) ? index : index?.skills ?? []).filter((e) => e && typeof e.name === "string")
@@ -255,14 +296,19 @@ async function fromWellKnown(src: Extract<SkillSource, { kind: "well-known" }>, 
 }
 
 /** Inspect a source without installing it. Reads only SKILL.md. */
-export async function inspectSkill(raw: string, pick?: string, f: Fetch = fetch): Promise<SkillPreview> {
+export async function inspectSkill(raw: string, pick?: string, opts: SkillFetchOptions | Fetch = {}): Promise<SkillPreview> {
+  const f = skillFetch(opts)
   const src = parseSkillSource(raw)
   if (pick) src.skill = pick
   return src.kind === "github" ? fromGitHub(src, f) : fromWellKnown(src, f)
 }
 
 /** Re-fetch exactly what was previewed: same commit, same folder, same bytes. */
-export async function fetchPinned(p: { source: string; commit: string; path?: string; digest: string }, f: Fetch = fetch): Promise<SkillPreview> {
+export async function fetchPinned(
+  p: { source: string; commit: string; path?: string; digest: string },
+  opts: SkillFetchOptions | Fetch = {}
+): Promise<SkillPreview> {
+  const f = skillFetch(opts)
   let preview: SkillPreview
   if (p.commit) {
     if (!/^[0-9a-f]{40}$/.test(p.commit)) throw new SkillError("A pinned skill needs a full commit SHA.")

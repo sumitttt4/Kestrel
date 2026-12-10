@@ -17,33 +17,21 @@
  * no shell quoting is ever involved.
  */
 import { mkdtemp, rm } from "node:fs/promises"
-import { existsSync, statSync } from "node:fs"
 import { hostname, platform, tmpdir } from "node:os"
-import { delimiter, join } from "node:path"
+import { join } from "node:path"
 import type { ChildProcess } from "node:child_process"
 import spawn from "cross-spawn"
 import WebSocket from "ws"
+import { CLIS, childEnv, detectClis, resolveCli, stdinPayload } from "./cli.ts"
+import type { Cli } from "./cli.ts"
 
 const VERSION = "0.1.0"
 const PROTOCOL = 1
-const CLIS = ["claude", "codex", "gemini"] as const
-type Cli = (typeof CLIS)[number]
-
 const MAX_JOBS = 2
 const MAX_OUTPUT = 200_000
 const FLUSH_MS = 100
 const HEARTBEAT_MS = 30_000
 const KILL_GRACE_MS = 3_000
-
-/** How each CLI runs one non-interactive task, prompt on stdin. */
-const COMMANDS: Record<Cli, string[]> = {
-  claude: ["-p", "--output-format", "text"],
-  codex: ["exec", "--skip-git-repo-check", "-"],
-  gemini: [],
-}
-
-/** Keys that would bill an API account instead of your CLI subscription. */
-const FOREIGN_KEYS = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "BRIDGE_SECRET"]
 
 // ── Config ─────────────────────────────────────────────────────────────────
 
@@ -70,38 +58,6 @@ function bridgeUrl() {
     throw new Error("Use https for anything but localhost: the secret travels in a header.")
   }
   return url.href
-}
-
-// ── CLI discovery (PATH + PATHEXT, no shell) ────────────────────────────────
-
-function findOnPath(name: string): string | null {
-  const exts = platform() === "win32" ? (process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean) : [""]
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    if (!dir) continue
-    for (const ext of exts) {
-      const candidate = join(dir, name + ext.toLowerCase())
-      const upper = join(dir, name + ext)
-      for (const p of new Set([candidate, upper])) {
-        try {
-          if (existsSync(p) && statSync(p).isFile()) return p
-        } catch {
-          /* unreadable entry */
-        }
-      }
-    }
-  }
-  return null
-}
-
-function detectClis(): Cli[] {
-  return CLIS.filter((c) => findOnPath(c) !== null)
-}
-
-function childEnv() {
-  const env: NodeJS.ProcessEnv = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0", CI: "1" }
-  if (!KEEP_KEYS) for (const k of FOREIGN_KEYS) delete env[k]
-  else delete env.BRIDGE_SECRET
-  return env
 }
 
 // ── Jobs ───────────────────────────────────────────────────────────────────
@@ -144,14 +100,28 @@ async function run(msg: Extract<Down, { type: "run" }>) {
   const { jobId, cli, prompt } = msg
   if (!CLIS.includes(cli)) return send({ type: "error", jobId, message: `Unknown CLI ${String(cli)}.` })
   if (jobs.size >= MAX_JOBS) return send({ type: "error", jobId, message: "The bridge is busy. Try again shortly." })
-  if (!findOnPath(cli)) return send({ type: "error", jobId, message: `${cli} is not installed on this machine.` })
+  const invocation = resolveCli(cli)
+  if (!invocation) return send({ type: "error", jobId, message: `${cli} is not installed on this machine.` })
 
   const dir = await mkdtemp(join(tmpdir(), "kestrel-"))
-  const child = spawn(cli, COMMANDS[cli], { cwd: dir, env: childEnv(), stdio: ["pipe", "pipe", "pipe"], windowsHide: true })
+  let child: ChildProcess
+  try {
+    // cross-spawn runs .cmd/.bat shims through cmd.exe with safe escaping on
+    // Windows; spawning the resolved absolute path avoids PATH lookup ENOENT.
+    child = spawn(invocation.command, invocation.args, {
+      cwd: dir,
+      env: childEnv(process.env, KEEP_KEYS),
+      stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true,
+    })
+  } catch (err) {
+    await rm(dir, { recursive: true, force: true }).catch(() => undefined)
+    return send({ type: "error", jobId, message: `Couldn't start ${invocation.program}: ${String(err)}` })
+  }
   const timeoutMs = Math.max(10_000, Math.min(msg.timeoutMs || 600_000, 600_000))
   const job: Job = { child, dir, cancelled: false, timer: setTimeout(() => stop(child), timeoutMs) }
   jobs.set(jobId, job)
-  console.log(`▸ ${cli} job ${jobId.slice(0, 8)} started`)
+  console.log(`▸ ${invocation.program} job ${jobId.slice(0, 8)} started`)
 
   let output = ""
   const pending: Record<"stdout" | "stderr", string> = { stdout: "", stderr: "" }
@@ -173,7 +143,8 @@ async function run(msg: Extract<Down, { type: "run" }>) {
   child.stdout?.on("data", onData("stdout"))
   child.stderr?.on("data", onData("stderr"))
   child.stdin?.on("error", () => undefined)
-  child.stdin?.end(prompt.endsWith("\n") ? prompt : prompt + "\n")
+  // Always close stdin so no CLI ever waits for EOF.
+  if (child.stdin) child.stdin.end(stdinPayload(prompt))
 
   const finish = async (exitCode: number | null, error?: string) => {
     if (!jobs.has(jobId)) return
