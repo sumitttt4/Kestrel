@@ -58,6 +58,7 @@ One Worker (`src/server.ts`) serves the SPA, `/agents/*` WebSockets, `/api/hooks
 - Skills: read-only and commit-pinned. Parse GitHub URLs, `npx skills add ...` and `/.well-known/agent-skills/index.json`. **Never execute skill scripts.**
 - Bridge (`packages/bridge`): an outbound authenticated WS to `/api/bridge` using `BRIDGE_SECRET`. It spawns local `claude`/`codex`/`gemini` CLIs (Windows-safe) in an isolated temp dir and streams the chunks back. The cloud model is the fallback when the bridge is offline.
 - `src/shared/protocol.ts` is the single source of truth for every wire type.
+- Screens read `useHub()` / `useBot()` from `lib/hub-context` and `lib/bot-context` only. `/app` fills them from the live WebSockets (`lib/hub.tsx`, `lib/bot.tsx`); the public `/demo` fills them from an in-memory store (`src/web/demo/`). Screens must never import `agents/react` or call `fetch` directly, and links use `useBase()` so they work under both `/app` and `/demo`.
 
 ## Design system (strict)
 - **Dark mode only.** Canvas `#0A0A0A`, panels `#101010`, text `#EDEDED` / `#A1A1A1` / muted `#6E6E73`, borders `1px #232323`, dividers `#1B1B1B`. Neutral greys, no blue or purple cast. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.

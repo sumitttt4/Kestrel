@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-/** A tiny History API router: enough for "/", "/app", "/app/board", "/app/bots/:id". */
+/** A tiny History API router: "/", then "/app" or "/demo" with "/board" and "/bots/:id". */
 const listeners = new Set<() => void>()
 
 function subscribe(fn: () => void) {
@@ -23,17 +23,29 @@ export function usePath() {
   return useSyncExternalStore(subscribe, () => window.location.pathname, () => "/")
 }
 
+/** The live app, or the public in-memory demo. Both share every screen. */
+export type Base = "/app" | "/demo"
+
 export type Route =
   | { name: "landing" }
-  | { name: "workbench"; botId?: string }
-  | { name: "board" }
+  | { name: "workbench"; base: Base; botId?: string }
+  | { name: "board"; base: Base }
 
 export function matchRoute(path: string): Route {
-  if (path === "/app/board" || path === "/app/board/") return { name: "board" }
-  const bot = path.match(/^\/app\/bots\/([^/]+)\/?$/)
-  if (bot) return { name: "workbench", botId: decodeURIComponent(bot[1]) }
-  if (path === "/app" || path.startsWith("/app/")) return { name: "workbench" }
-  return { name: "landing" }
+  const m = path.match(/^\/(app|demo)(\/.*)?$/)
+  if (!m) return { name: "landing" }
+  const base = `/${m[1]}` as Base
+  const rest = m[2] ?? ""
+  if (rest === "/board" || rest === "/board/") return { name: "board", base }
+  const bot = rest.match(/^\/bots\/([^/]+)\/?$/)
+  if (bot) return { name: "workbench", base, botId: decodeURIComponent(bot[1]) }
+  return { name: "workbench", base }
+}
+
+/** "/app" or "/demo", whichever the user is in. Links inside the app use it. */
+export function useBase(): Base {
+  const route = matchRoute(usePath())
+  return route.name === "landing" ? "/app" : route.base
 }
 
 /** Intercept plain left clicks on internal links. */

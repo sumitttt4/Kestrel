@@ -2,9 +2,9 @@ import { useEffect, useState } from "react"
 import { Copy, Pause, Play, RefreshCw, Trash2, Zap } from "lucide-react"
 import { ACTION_CLASSES, ACTION_LABEL, CLI_NAMES } from "@/shared/protocol"
 import type { ActionClass, CliName, PermissionLevel, Routine } from "@/shared/protocol"
-import { useBot } from "../lib/bot"
-import { useHub } from "../lib/hub"
-import { navigate } from "../lib/router"
+import { useBot } from "../lib/bot-context"
+import { useHub } from "../lib/hub-context"
+import { navigate, useBase } from "../lib/router"
 import { relativeTime } from "../lib/format"
 import { Button, Chip, Drawer, IconButton, Mono, SectionLabel, Segmented, TextArea, TextInput, cx } from "../lib/ui"
 
@@ -24,6 +24,7 @@ export function scheduleLabel(schedule: Routine["schedule"]) {
 }
 
 export function BotSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const base = useBase()
   const { state, agent, botId } = useBot()
   const { agent: hub, state: hubState } = useHub()
   if (!state) return null
@@ -109,7 +110,7 @@ export function BotSettings({ open, onClose }: { open: boolean; onClose: () => v
               onClick={async () => {
                 if (!window.confirm(`Delete ${state.name}? This removes its chat, workspace and routines.`)) return
                 onClose()
-                navigate("/app", { replace: true })
+                navigate(base, { replace: true })
                 await hub.stub.deleteBot(botId)
               }}
             >

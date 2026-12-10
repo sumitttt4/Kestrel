@@ -2,8 +2,8 @@ import { useState } from "react"
 import { Plus, LoaderCircle } from "lucide-react"
 import { STATUS_LABEL } from "@/shared/protocol"
 import type { BotSummary } from "@/shared/protocol"
-import { useHub } from "../lib/hub"
-import { linkProps, navigate } from "../lib/router"
+import { useHub } from "../lib/hub-context"
+import { linkProps, navigate, useBase } from "../lib/router"
 import { Button, SectionLabel, StatusDot, TextArea, TextInput, cx } from "../lib/ui"
 import { initials } from "../lib/format"
 
@@ -56,10 +56,11 @@ export function BotRail({ activeId }: { activeId?: string }) {
 }
 
 function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
+  const base = useBase()
   const waiting = bot.status === "needs_approval" || bot.status === "needs_login"
   return (
     <a
-      {...linkProps(`/app/bots/${encodeURIComponent(bot.id)}`)}
+      {...linkProps(`${base}/bots/${encodeURIComponent(bot.id)}`)}
       aria-current={active ? "page" : undefined}
       className={cx(
         "group flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150",
@@ -85,6 +86,7 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
 }
 
 function NewBotForm({ onDone }: { onDone: () => void }) {
+  const base = useBase()
   const { agent } = useHub()
   const [name, setName] = useState("")
   const [role, setRole] = useState("")
@@ -99,7 +101,7 @@ function NewBotForm({ onDone }: { onDone: () => void }) {
     try {
       const bot = await agent.stub.createBot({ name, role })
       onDone()
-      navigate(`/app/bots/${encodeURIComponent(bot.id)}`)
+      navigate(`${base}/bots/${encodeURIComponent(bot.id)}`)
     } catch (err) {
       setError(String(err instanceof Error ? err.message : err))
     } finally {

@@ -46,6 +46,24 @@ browser ──WS──▶ Worker (src/server.ts) ──▶ UserHub  (1 per user:
 
 All wire types live in `src/shared/protocol.ts`.
 
+## Live demo
+
+`/demo` runs the real workbench screens on an in-memory store in your browser tab. It has three sample bots, an approval card, a sign-in takeover, a `/workspace` file tree, the Mission Board and the skill inspector. Approve, Deny, I'm done and typed prompts all respond with scripted, streamed replies.
+
+The demo never calls `/agents/*` or `/api/*`, never opens a WebSocket, and never touches Durable Objects, Browser Run or AI Gateway, so it costs nothing to host. Its code is a separate lazy chunk (`src/web/demo/`); the landing page and `/app` don't load it. Reloading starts it over.
+
+To keep `/` and `/demo` public while locking the real app, point your Cloudflare Access application at these paths only: `/app*`, `/agents/*` and `/api/*`. If you use webhooks or the local bridge, add a Bypass policy for `/api/hooks/*` and `/api/bridge`: callers there can't sign in to Access, and the Worker checks their own tokens before anything else.
+
+Check it end to end (needs Playwright with Chromium):
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm check:demo
+```
+
 ## Run it
 
 You need Node 22+, pnpm 10, and a Cloudflare account with Workers AI and Browser Run.

@@ -1,14 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { useAgent } from "agents/react"
 import { AGENT_NAMES, OFFLINE_BRIDGE, isHubEvent } from "@/shared/protocol"
 import type { HubEvent, HubState } from "@/shared/protocol"
 import type { UserHub } from "@/agents/user-hub"
-
-export interface Viewer {
-  userId: string
-  bypass: boolean
-}
+import { HubContext } from "./hub-context"
+import type { HubContextValue, Viewer } from "./hub-context"
 
 const EMPTY_HUB: HubState = { bots: [], board: [], skills: [], bridge: OFFLINE_BRIDGE }
 
@@ -31,19 +28,6 @@ export function useViewer() {
   }, [])
   return { viewer, error }
 }
-
-type HubAgent = ReturnType<typeof useAgent<UserHub, HubState>>
-
-interface HubContextValue {
-  viewer: Viewer
-  state: HubState
-  live: boolean
-  agent: HubAgent
-  /** Recent local CLI output per bot, newest last. */
-  bridgeLog: Record<string, { jobId: string; text: string; done: boolean; exitCode?: number | null }>
-}
-
-const HubContext = createContext<HubContextValue | null>(null)
 
 const MAX_LOG_CHARS = 40_000
 
@@ -81,10 +65,4 @@ export function HubProvider({ viewer, children }: { viewer: Viewer; children: Re
     [viewer, agent, agent.state, bridgeLog]
   )
   return <HubContext.Provider value={value}>{children}</HubContext.Provider>
-}
-
-export function useHub() {
-  const value = useContext(HubContext)
-  if (!value) throw new Error("useHub outside HubProvider")
-  return value
 }

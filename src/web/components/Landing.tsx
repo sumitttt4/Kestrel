@@ -46,8 +46,11 @@ function Nav() {
           <a href={REPO_URL} className="rounded-md px-3 py-1.5 text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a {...linkProps("/app")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium text-canvas hover:bg-ink-hover">
-            Open workbench
+          <a {...linkProps("/app")} className="hidden rounded-md px-3 py-1.5 text-ink-2 hover:text-ink md:block">
+            Sign in
+          </a>
+          <a {...linkProps("/demo")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md bg-ink px-3 font-medium whitespace-nowrap text-canvas hover:bg-ink-hover">
+            Try live demo
           </a>
         </nav>
       </div>
@@ -72,8 +75,8 @@ function Hero() {
         and take the wheel when a site wants your password.
       </p>
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
-          Open the workbench <ArrowRight size={16} />
+        <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
+          Try live demo <ArrowRight size={16} />
         </a>
         <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
           <Github size={16} /> Deploy your own
@@ -324,10 +327,10 @@ function Closing() {
       <div className="relative z-10 mx-auto max-w-[1120px] px-6 py-28 text-center">
         <h2 className="mx-auto max-w-[16ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">hire your first bot in a minute</h2>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
-            Open the workbench <ArrowRight size={16} />
+          <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
+            Try live demo <ArrowRight size={16} />
           </a>
-          <a href={REPO_URL} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
+          <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-5 text-[14px] font-medium hover:bg-hover">
             <KeyRound size={16} /> Self-host guide
           </a>
         </div>

@@ -1,9 +1,9 @@
 import { useEffect } from "react"
 import { Bot } from "lucide-react"
 import { Group, Panel, Separator } from "react-resizable-panels"
-import { useHub } from "../lib/hub"
-import { BotProvider } from "../lib/bot"
-import { navigate } from "../lib/router"
+import { useHub } from "../lib/hub-context"
+import { useBotProvider } from "../lib/bot-context"
+import { navigate, useBase } from "../lib/router"
 import { Empty } from "../lib/ui"
 import { Dots } from "../lib/shaders"
 import { ActionStream } from "./ActionStream"
@@ -17,13 +17,15 @@ function Handle() {
 /** The 3-pane workbench: roster, conversation, live canvas. */
 export function Workbench({ botId }: { botId?: string }) {
   const { state, live } = useHub()
+  const base = useBase()
+  const BotProvider = useBotProvider()
   const exists = botId ? state.bots.some((b) => b.id === botId) : false
 
   // With no bot picked, open the first one.
   useEffect(() => {
     if (!live) return
-    if ((!botId || !exists) && state.bots[0]) navigate(`/app/bots/${encodeURIComponent(state.bots[0].id)}`, { replace: true })
-  }, [live, botId, exists, state.bots])
+    if ((!botId || !exists) && state.bots[0]) navigate(`${base}/bots/${encodeURIComponent(state.bots[0].id)}`, { replace: true })
+  }, [live, botId, exists, state.bots, base])
 
   const panes = (
     <Group orientation="horizontal" className="h-full">

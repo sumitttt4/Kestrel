@@ -1,8 +1,8 @@
 import { CalendarClock, MessageSquare, Terminal, Webhook, X } from "lucide-react"
 import { BOARD_COLUMNS } from "@/shared/protocol"
 import type { BoardColumn, MissionCard } from "@/shared/protocol"
-import { useHub } from "../lib/hub"
-import { navigate } from "../lib/router"
+import { useHub } from "../lib/hub-context"
+import { navigate, useBase } from "../lib/router"
 import { relativeTime } from "../lib/format"
 import { Button, IconButton, cx } from "../lib/ui"
 
@@ -69,13 +69,14 @@ export function MissionBoard() {
 }
 
 function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void }) {
+  const base = useBase()
   const Icon = SOURCE_ICON[card.source]
   return (
     <div
       role="button"
       tabIndex={0}
-      onClick={() => navigate(`/app/bots/${encodeURIComponent(card.botId)}`)}
-      onKeyDown={(e) => e.key === "Enter" && navigate(`/app/bots/${encodeURIComponent(card.botId)}`)}
+      onClick={() => navigate(`${base}/bots/${encodeURIComponent(card.botId)}`)}
+      onKeyDown={(e) => e.key === "Enter" && navigate(`${base}/bots/${encodeURIComponent(card.botId)}`)}
       className={cx(
         "group cursor-pointer rounded-lg border bg-raised px-3 py-2.5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)]",
         card.column === "needs_attention" ? "border-warn-line" : "border-line hover:border-line-strong"

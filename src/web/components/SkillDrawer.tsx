@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Markdown } from "../lib/markdown"
 import { FileText, Lock, Search, Trash2 } from "lucide-react"
 import type { InstalledSkill, SkillPreview } from "@/shared/protocol"
-import { useHub } from "../lib/hub"
+import { useHub } from "../lib/hub-context"
 import { relativeTime, shortSha } from "../lib/format"
 import { Button, Chip, Drawer, IconButton, Mono, SectionLabel, Segmented, TextInput, cx } from "../lib/ui"
 

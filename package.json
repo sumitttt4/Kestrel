@@ -10,6 +10,7 @@
     "preview": "cf build && vite preview",
     "deploy": "cf deploy",
     "test": "vitest run",
+    "check:demo": "node scripts/check-demo.mjs",
     "cf-typegen": "cf workers types",
     "typecheck": "cf workers types && tsc --noEmit && pnpm -C packages/bridge typecheck",
     "bridge": "pnpm -C packages/bridge start"
