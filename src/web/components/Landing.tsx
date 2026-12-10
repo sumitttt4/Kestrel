@@ -259,6 +259,21 @@ function ProductWindow() {
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-accent/40 px-3 py-2 text-[11px] text-ink-2">
                   <Eye size={12} className="text-accent-text" /> Scout is reading the Team plan
                 </div>
+                <div className="mt-5">
+                  <div className="mb-2 text-[11px] font-semibold text-ink-2">Compare plans</div>
+                  <div className="overflow-hidden rounded-lg border border-line text-[10.5px]">
+                    {COMPARE.map(([feature, ...cells], i) => (
+                      <div key={feature} className={cx("grid grid-cols-[1.4fr_1fr_1fr_1fr] items-center px-3 py-1.5", i > 0 && "border-t border-divider", i === 0 && "bg-panel text-muted")}>
+                        <span className={i === 0 ? "" : "text-ink-2"}>{feature}</span>
+                        {cells.map((c, j) => (
+                          <span key={j} className={cx("text-center", j === 1 && i > 0 && "text-accent-text", c === "—" && "text-muted")}>
+                            {c === "yes" ? <Check size={10} className="inline" /> : c}
+                          </span>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -285,6 +300,14 @@ function ProductWindow() {
     </section>
   )
 }
+
+const COMPARE: string[][] = [
+  ["", "Starter", "Team", "Scale"],
+  ["Seats", "1", "5", "Unlimited"],
+  ["SSO", "—", "yes", "yes"],
+  ["Audit log", "—", "—", "yes"],
+  ["Support", "Email", "Chat", "Priority"],
+]
 
 const PLANS = [
   { name: "Starter", price: 9, features: ["1 seat", "Email support"] },

@@ -130,8 +130,10 @@ Use `pnpm run deploy`, not `pnpm deploy` (that one is a pnpm builtin).
 2. Add the bridge secret, in the dashboard (Workers → kestrel → Settings → Variables and Secrets) or with:
 
    ```bash
-   npx wrangler secret put BRIDGE_SECRET --name kestrel
+   npx cf workers secrets update BRIDGE_SECRET --worker kestrel --type secret_text --text "<your secret>"
    ```
+
+   The value ends up in your shell history; the dashboard avoids that.
 
 3. In Cloudflare Zero Trust, create a self-hosted Access application on your Worker's hostname that covers only these paths: `/app*`, `/agents/*` and `/api/*`. Leave `/` and `/demo` out of it so the landing page and the in-memory demo stay public.
 4. If you use webhooks or the local bridge, add a **Bypass** policy for `/api/hooks/*` and `/api/bridge`. Those callers can't sign in to Access; the Worker checks their own per-bot token or `BRIDGE_SECRET` first.
