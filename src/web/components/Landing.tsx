@@ -52,7 +52,7 @@ function Nav() {
 // Halftone engravings, recoloured into a blue duotone at full size (see Engraving).
 // `sky` is the luminance of each picture's flat backdrop.
 const HERO_ART = { src: "/art/statue.jpg", sky: 0.737, alt: "An engraved Roman statue sitting on a bench, working on a laptop" }
-const FOOTER_ART = { src: "/art/aqueduct.jpg", sky: 0.356, alt: "An engraved Roman aqueduct carrying network cables into a server rack" }
+const FOOTER_ART = { src: "/art/aqueduct.jpg", sky: 0.353, alt: "An engraved Roman aqueduct carrying network cables into a server rack" }
 
 function Hero() {
   const art = useImageAvailable(HERO_ART.src)
@@ -423,11 +423,11 @@ function Footer() {
   return (
     <footer>
       <section className="relative overflow-hidden bg-brand text-white">
-        <DitherEdge to="top" className="absolute top-0 left-0 h-14" />
+        <DitherEdge to="top" className="absolute top-0 left-0 z-10 h-14" />
         {art && (
           <Engraving
             {...FOOTER_ART}
-            className="pointer-events-none absolute bottom-0 left-0 hidden h-[88%] w-auto max-w-none [mask-image:linear-gradient(to_right,black_50%,transparent_95%)] lg:block"
+            className="pointer-events-none absolute bottom-0 left-0 hidden h-full w-auto max-w-none [mask-image:linear-gradient(to_right,black_50%,transparent_95%)] lg:block"
           />
         )}
         <div className={cx("relative mx-auto max-w-[1120px] px-6 pt-32 pb-24", art ? "lg:grid lg:min-h-[560px] lg:grid-cols-2 lg:items-center" : "text-center")}>
