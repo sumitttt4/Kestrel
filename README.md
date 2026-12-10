@@ -149,6 +149,8 @@ pnpm run build:static
 
 This builds into `dist-static/` with no Cloudflare credentials. In Pages, set the build command to `pnpm run build:static` and the output directory to `dist-static`. Its `_redirects` sends `/app` to `/demo`, since the real workbench needs the Worker; Pages serves `index.html` for every other route on its own.
 
+Link previews (`public/og.png` plus Open Graph and Twitter tags) use absolute URLs based on `https://kestrel-96h.pages.dev`. On a custom domain, set `VITE_SITE_URL` (for example `https://kestrel.example.com`) in the Pages build environment.
+
 ### Configuration
 
 Plain variables are set in `cloudflare.config.ts`:
