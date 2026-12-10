@@ -31,7 +31,7 @@ export function MissionBoard() {
     <div className="flex h-full flex-col">
       <div className="flex items-end justify-between gap-4 px-6 pt-6 pb-4">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em]">Mission Board</h1>
+          <h1 className="font-display text-[22px] font-semibold tracking-[-0.03em]">Mission Board</h1>
           <p className="mt-0.5 text-[13px] text-ink-2">
             {state.board.length === 0
               ? "Every task your bots take on lands here."
@@ -77,7 +77,7 @@ function Card({ card, onDismiss }: { card: MissionCard; onDismiss: () => void })
       onClick={() => navigate(`/app/bots/${encodeURIComponent(card.botId)}`)}
       onKeyDown={(e) => e.key === "Enter" && navigate(`/app/bots/${encodeURIComponent(card.botId)}`)}
       className={cx(
-        "group cursor-pointer rounded-lg border bg-panel px-3 py-2.5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)]",
+        "group cursor-pointer rounded-lg border bg-raised px-3 py-2.5 transition-[border-color,box-shadow] duration-150 hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)]",
         card.column === "needs_attention" ? "border-warn-line" : "border-line hover:border-line-strong"
       )}
     >

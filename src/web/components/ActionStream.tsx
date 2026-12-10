@@ -113,7 +113,7 @@ export function ActionStream() {
             <StatusDot status={state.status} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
-                <h1 className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">{state.name}</h1>
+                <h1 className="truncate text-[15px] font-semibold tracking-[-0.015em]">{state.name}</h1>
                 <span className="shrink-0 text-[12px] text-muted">{STATUS_LABEL[state.status]}</span>
               </div>
               <p className="truncate text-[12.5px] text-ink-2">{state.activeTask || state.role || "No job description yet"}</p>
@@ -167,7 +167,7 @@ function Starter({ name, role }: { name: string; role: string }) {
   ]
   return (
     <div className="mb-8">
-      <div className="text-[22px] leading-tight font-semibold tracking-[-0.03em]">{name} is ready.</div>
+      <div className="font-display text-[24px] leading-tight font-semibold tracking-[-0.035em]">{name} is ready.</div>
       <p className="mt-1.5 max-w-[52ch] text-[13.5px] text-ink-2">
         {role || "Give it a job in plain words."} It has a workspace, a sandboxed shell and a browser. Risky steps come to you as cards.
       </p>
@@ -203,7 +203,7 @@ function UserTurn({ message }: { message: UIMessage }) {
   }
   return (
     <div className="flex justify-end">
-      <div className="max-w-[85%] rounded-2xl rounded-br-md bg-canvas px-3.5 py-2 text-[13.5px] whitespace-pre-wrap text-ink ring-1 ring-line">
+      <div className="max-w-[85%] rounded-2xl rounded-br-md bg-raised px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap text-ink">
         {text}
       </div>
     </div>
@@ -259,12 +259,12 @@ function Steps({ steps }: { steps: ToolPart[] }) {
   const last = steps[steps.length - 1]
   const failed = steps.filter((s) => s.state === "output-error").length
   return (
-    <div className="rounded-lg border border-line bg-canvas/60">
+    <div className="rounded-xl border border-line bg-raised/50">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12.5px] text-ink-2 transition-colors duration-150 hover:text-ink"
+        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-[13px] text-ink-2 transition-colors duration-150 hover:text-ink"
       >
         <ChevronRight size={14} className={cx("shrink-0 text-muted transition-transform duration-200", open && "rotate-90")} />
         {running ? <LoaderCircle size={13} className="shrink-0 animate-spin text-muted" /> : <Terminal size={13} className="shrink-0 text-muted" />}
@@ -276,7 +276,7 @@ function Steps({ steps }: { steps: ToolPart[] }) {
       </button>
       <div className={cx("grid transition-[grid-template-rows] duration-200 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
-          <ol className="border-t border-divider px-3 py-1">
+          <ol className="border-t border-line px-3.5 py-1.5">
             {steps.map((s) => (
               <StepRow key={s.toolCallId} step={s} />
             ))}
@@ -295,10 +295,10 @@ function StepRow({ step }: { step: ToolPart }) {
   const path = fields.find(([label]) => label === "Path")?.[1]
   return (
     <li className="py-1.5">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 text-left text-[12.5px]">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2.5 text-left text-[13px]">
         <span className="flex size-4 shrink-0 items-center justify-center">{stepIcon(step)}</span>
         <span className="font-medium text-ink">{toolTitle(step.toolName)}</span>
-        {fields[0] && <Mono className="min-w-0 flex-1 truncate text-ink-2">{fields[0][1].split("\n")[0]}</Mono>}
+        {fields[0] && <Mono className="min-w-0 flex-1 truncate text-[11.5px] text-muted">{fields[0][1].split("\n")[0]}</Mono>}
         {step.state === "output-denied" && <span className="text-[11.5px] text-muted">denied</span>}
       </button>
       {open && (
@@ -333,6 +333,32 @@ function StepRow({ step }: { step: ToolPart }) {
 
 // ── Approval cards ──────────────────────────────────────────────────────
 
+/** Fields shown as a code block: commands and scripts. */
+const CODE_FIELDS = new Set(["Command", "Code", "Script"])
+
+/**
+ * A command or script. Lines wrap only at spaces, never inside a token, so
+ * flags like --format and paths stay whole; very long tokens scroll.
+ */
+function CodeText({ value }: { value: string }) {
+  return (
+    <pre className="max-h-48 overflow-auto rounded-lg border border-line bg-code px-3 py-2 font-mono text-[12px] leading-[1.6] text-ink">
+      {value.split("\n").map((line, i) => (
+        <div key={i} className="whitespace-normal">
+          {line.split(/(\s+)/).map((tok, j) =>
+            /^\s+$/.test(tok) ? " " : (
+              <span key={j} className="whitespace-pre">
+                {tok}
+              </span>
+            )
+          )}
+          {line === "" && "\u00a0"}
+        </div>
+      ))}
+    </pre>
+  )
+}
+
 function ApprovalCard({ part }: { part: ToolPart }) {
   const { chat, agent, setCanvasTab, state } = useBot()
   const [sending, setSending] = useState<"yes" | "no" | null>(null)
@@ -354,28 +380,29 @@ function ApprovalCard({ part }: { part: ToolPart }) {
   return (
     <div
       className={cx(
-        "overflow-hidden rounded-xl border bg-panel shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-16px_rgba(0,0,0,0.18)]",
+        "overflow-hidden rounded-xl border bg-raised shadow-[0_12px_32px_-20px_rgba(0,0,0,0.8)]",
         takeover ? "border-warn-line" : "border-line"
       )}
     >
-      <div className={cx("flex items-center gap-2 border-b px-4 py-2.5", takeover ? "border-warn-line bg-warn-soft" : "border-divider bg-canvas")}>
+      <div className={cx("flex items-center gap-2 border-b px-4 py-2.5", takeover ? "border-warn-line bg-warn-soft" : "border-line bg-panel/60")}>
         {takeover ? <KeyRound size={14} className="text-warn" /> : <ShieldQuestion size={14} className="text-warn" />}
         <span className="text-[12px] font-medium text-warn">{label}</span>
       </div>
       <div className="px-4 py-3">
-        <div className="text-[14px] font-semibold tracking-[-0.01em]">{card.title}</div>
+        <div className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</div>
         {card.fields.length > 0 && (
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px]">
+          <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-[13px]">
             {card.fields.map(([labelText, value]) => (
               <div key={labelText} className="contents">
                 <dt className="text-muted">{labelText}</dt>
-                <dd
-                  className={cx(
-                    "min-w-0 break-words text-ink",
-                    MONO_FIELDS.has(labelText) && "max-h-40 overflow-auto font-mono text-[12px] whitespace-pre-wrap"
+                <dd className="min-w-0 text-ink">
+                  {CODE_FIELDS.has(labelText) ? (
+                    <CodeText value={value} />
+                  ) : MONO_FIELDS.has(labelText) ? (
+                    <span className="font-mono text-[12px] break-all">{value}</span>
+                  ) : (
+                    <span className="break-words">{value}</span>
                   )}
-                >
-                  {value}
                 </dd>
               </div>
             ))}
@@ -387,7 +414,7 @@ function ApprovalCard({ part }: { part: ToolPart }) {
           </p>
         )}
       </div>
-      <div className="flex items-center justify-end gap-2 border-t border-divider bg-canvas px-4 py-2.5">
+      <div className="flex items-center justify-end gap-2 border-t border-line bg-panel/60 px-4 py-2.5">
         {takeover ? (
           <>
             <Button size="sm" variant="ghost" disabled={answered} onClick={() => void respond(false)}>
@@ -462,7 +489,7 @@ function Composer() {
         </div>
       )}
       <div className="mx-auto max-w-[720px]">
-        <div className="flex items-end gap-2 rounded-xl border border-line bg-panel px-3 py-2 transition-colors duration-150 focus-within:border-ink">
+        <div className="flex items-end gap-2 rounded-xl border border-line bg-raised px-3.5 py-2.5 transition-colors duration-150 focus-within:border-line-focus">
           <textarea
             ref={area}
             rows={1}
@@ -477,7 +504,7 @@ function Composer() {
             placeholder={state ? `Give ${state.name} a task` : "Connecting"}
             disabled={!state}
             aria-label="Message"
-            className="max-h-[200px] min-h-[24px] flex-1 resize-none bg-transparent py-0.5 text-[13.5px] leading-6 text-ink outline-none placeholder:text-muted"
+            className="max-h-[200px] min-h-[24px] flex-1 resize-none bg-transparent py-0.5 text-[14px] leading-6 text-ink outline-none placeholder:text-muted"
           />
           {busy ? (
             <IconButton label="Stop" onClick={() => void chat.stop()} className="bg-ink text-canvas hover:bg-ink-hover hover:text-canvas">
@@ -494,8 +521,8 @@ function Composer() {
             </IconButton>
           )}
         </div>
-        <div className="mt-1.5 flex items-center justify-between px-1 text-[11.5px] text-muted">
-          <span>
+        <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[11.5px] whitespace-nowrap text-muted">
+          <span className="min-w-0 truncate">
             {local ? (
               <>
                 Heavy work goes to <Mono className="text-[11px] text-ink-2">{state?.bridge.cli}</Mono> on your machine
@@ -505,8 +532,8 @@ function Composer() {
             )}
           </span>
           {state?.webhook.lastDecision && (
-            <span title={state.webhook.lastDecision.reason}>
-              Last webhook: {state.webhook.lastDecision.verdict === "WAKE" ? "woke the bot" : "ignored"} · {relativeTime(state.webhook.lastDecision.at)}
+            <span className="shrink-0" title={state.webhook.lastDecision.reason}>
+              Webhook {state.webhook.lastDecision.verdict === "WAKE" ? "woke it" : "ignored"} · {relativeTime(state.webhook.lastDecision.at)}
             </span>
           )}
         </div>

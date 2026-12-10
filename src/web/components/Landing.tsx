@@ -64,7 +64,7 @@ function Hero() {
         <span className="size-1.5 rounded-full bg-dot-working" />
         Open source · runs on your Cloudflare account
       </div>
-      <h1 className="mx-auto max-w-[14ch] text-[52px] leading-[0.98] font-semibold tracking-[-0.055em] sm:text-[80px]">
+      <h1 className="mx-auto max-w-[14ch] font-display text-[52px] leading-[0.98] font-semibold tracking-[-0.055em] sm:text-[80px]">
         ai teammates you can watch work
       </h1>
       <p className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-relaxed text-ink-2">
@@ -175,7 +175,7 @@ function SectionHead({ kicker, title, children }: { kicker: string; title: strin
   return (
     <div className="max-w-[640px]">
       <div className="text-[12px] font-medium tracking-[0.04em] text-muted uppercase">{kicker}</div>
-      <h2 className="mt-3 text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">{title}</h2>
+      <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">{title}</h2>
       {children && <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{children}</p>}
     </div>
   )
@@ -322,7 +322,7 @@ function Closing() {
     <section className="relative overflow-hidden border-t border-divider">
       <Grain shape="wave" fade="edges" />
       <div className="relative z-10 mx-auto max-w-[1120px] px-6 py-28 text-center">
-        <h2 className="mx-auto max-w-[16ch] text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">hire your first bot in a minute</h2>
+        <h2 className="mx-auto max-w-[16ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[64px]">hire your first bot in a minute</h2>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
           <a {...linkProps("/app")} className="inline-flex h-11 items-center gap-2 rounded-lg bg-ink px-5 text-[14px] font-medium text-canvas hover:bg-ink-hover">
             Open the workbench <ArrowRight size={16} />

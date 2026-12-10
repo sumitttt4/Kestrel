@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Display only: big headlines and page titles. */
+  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Dark only. Neutral greys, no blue or purple cast. */
   --color-canvas: #0a0a0a;
-  --color-panel: #101010;
+  --color-panel: #0f0f0f;
+  /* Cards, bubbles and inputs sit one step above the panel. */
+  --color-raised: #161616;
   --color-ink: #ededed;
-  --color-ink-2: #a1a1a1;
-  --color-muted: #6e6e73;
-  --color-line: #232323;
-  --color-line-strong: #333333;
-  --color-divider: #1b1b1b;
-  --color-hover: #181818;
+  --color-ink-2: #a3a3a3;
+  --color-muted: #7a7a7a;
+  --color-line: #242424;
+  --color-line-strong: #363636;
+  --color-line-focus: #4d4d4d;
+  --color-divider: #1c1c1c;
+  --color-hover: #1a1a1a;
   --color-ink-hover: #d4d4d4;
   --color-code: #070707;
 
@@ -46,6 +51,10 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Inter: straight-sided l (cv05), open digits (cv08), contextual alternates. */
+  font-feature-settings: "cv05", "cv08", "calt";
+  font-optical-sizing: auto;
+  letter-spacing: -0.005em;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -74,7 +83,7 @@ body {
 /* Markdown in the conversation stream. */
 .prose-k {
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
@@ -97,7 +106,7 @@ body {
 .prose-k code {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  background: #181818;
+  background: var(--color-raised);
   border: 1px solid var(--color-divider);
   border-radius: 4px;
   padding: 0.05em 0.3em;

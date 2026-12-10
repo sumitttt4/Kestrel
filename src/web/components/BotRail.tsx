@@ -63,10 +63,10 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
       aria-current={active ? "page" : undefined}
       className={cx(
         "group flex items-start gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150",
-        active ? "bg-panel ring-1 ring-line shadow-[0_1px_2px_rgba(0,0,0,0.04)]" : "hover:bg-hover"
+        active ? "bg-raised ring-1 ring-line" : "hover:bg-hover"
       )}
     >
-      <span className="relative mt-px flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-panel text-[11px] font-semibold text-ink">
+      <span className="relative mt-px flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-raised text-[11px] font-semibold text-ink">
         {initials(bot.name)}
         <span className="absolute -right-[3px] -bottom-[3px] flex rounded-full ring-2 ring-canvas">
           <StatusDot status={bot.status} />

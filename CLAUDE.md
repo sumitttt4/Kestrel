@@ -62,7 +62,8 @@ One Worker (`src/server.ts`) serves the SPA, `/agents/*` WebSockets, `/api/hooks
 ## Design system (strict)
 - **Dark mode only.** Canvas `#0A0A0A`, panels `#101010`, text `#EDEDED` / `#A1A1A1` / muted `#6E6E73`, borders `1px #232323`, dividers `#1B1B1B`. Neutral greys, no blue or purple cast. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.
 - Status dots: idle gray, working emerald, needs approval/login amber, scheduled slate.
-- Fonts: **Manrope** (UI) + **JetBrains Mono** (paths, SHAs, code, tool args). No Geist, no DM Sans.
+- Fonts: **Inter** (UI and body) + **Manrope** (`font-display`, large headlines only) + **JetBrains Mono** (paths, SHAs, code, tool args). No Geist, no DM Sans.
+- Surfaces step up canvas → panel → `raised` (cards, bubbles, inputs). Focus borders use `line-focus`, not white.
 - **Paper shaders** (`@paper-design/shaders-react`, wrapped in `src/web/lib/shaders.tsx`): minimal, nearly invisible texture only (`Grain` behind hero sections, `Dots` in empty panes). Near-black greys, slow or static, masked to fade out, `pointer-events: none`, still when reduced motion is on.
 - **Banned:** purple/blue gradients, glassmorphism (including backdrop blur), neon, emoji in chrome, raw JSON in the conversation stream.
 - Icons: `lucide-react`. Resizable 3-pane split. A clear focus shift on `needs_login` (amber ring plus Browser tab).

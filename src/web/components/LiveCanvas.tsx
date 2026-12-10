@@ -7,6 +7,7 @@ import type { CanvasTab } from "../lib/bot"
 import { relativeTime } from "../lib/format"
 import { Button, Empty, IconButton, Mono, Segmented, cx } from "../lib/ui"
 import { Dots } from "../lib/shaders"
+import { Markdown } from "../lib/markdown"
 
 const TABS: readonly { value: CanvasTab; label: string }[] = [
   { value: "browser", label: "Browser" },
@@ -236,17 +237,41 @@ function TreeNode({ node, depth, selected, onSelect }: { node: FileNode; depth: 
 function FileViewer({ file }: { file: FileContent | { error: string } | null }) {
   if (!file) return <Empty icon={<FileCode size={22} strokeWidth={1.5} />} title="Pick a file">Everything the bot writes lives in /workspace.</Empty>
   if ("error" in file) return <Empty title="Can't open this file">{file.error}</Empty>
+  return <TextFileViewer file={file} />
+}
+
+function TextFileViewer({ file }: { file: FileContent }) {
+  const isMarkdown = /\.(md|markdown|mdx)$/i.test(file.path) && !file.binary
+  const [mode, setMode] = useState<"preview" | "source">("preview")
   const lines = file.content.split("\n")
+  const showPreview = isMarkdown && mode === "preview"
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-9 shrink-0 items-center gap-2 border-b border-divider px-3">
         <Mono className="min-w-0 flex-1 truncate text-[11.5px] text-ink-2">{file.path}</Mono>
         {file.truncated && <span className="text-[11px] text-muted">Preview, first 200 KB</span>}
+        {isMarkdown && (
+          <Segmented
+            size="sm"
+            value={mode}
+            options={[
+              { value: "preview", label: "Preview" },
+              { value: "source", label: "Source" },
+            ]}
+            onChange={setMode}
+          />
+        )}
       </div>
       {file.binary ? (
         <Empty title="Binary file">No text preview for this file.</Empty>
+      ) : showPreview ? (
+        <div className="min-h-0 flex-1 overflow-auto px-6 py-5">
+          <div className="prose-k mx-auto max-w-[680px] text-[14px]">
+            <Markdown>{file.content}</Markdown>
+          </div>
+        </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-auto">
+        <div className="min-h-0 flex-1 overflow-auto py-2">
           <table className="w-full table-fixed font-mono text-[12px] leading-[1.6]">
             <colgroup>
               <col className="w-12" />
