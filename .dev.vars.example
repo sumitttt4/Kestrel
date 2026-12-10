@@ -1,5 +1,6 @@
 # Copy to .dev.vars for `pnpm dev`. Never commit .dev.vars.
-# For production: add BRIDGE_SECRET as a Worker secret (see "Deploy" in the README).
+# For production: put secrets in .dev.vars.production (also git-ignored) and run
+# `npx cf deploy --secrets-file .dev.vars.production` (see /docs#deploy or the README).
 
 # Shared secret the local bridge sends as "Authorization: Bearer ...".
 # Generate one with: openssl rand -hex 32

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-/** A tiny History API router: "/", then "/app" or "/demo" with "/board" and "/bots/:id". */
+/** A tiny History API router: "/", "/docs", then "/app" or "/demo" with "/board" and "/bots/:id". */
 const listeners = new Set<() => void>()
 
 function subscribe(fn: () => void) {
@@ -28,10 +28,12 @@ export type Base = "/app" | "/demo"
 
 export type Route =
   | { name: "landing" }
+  | { name: "docs" }
   | { name: "workbench"; base: Base; botId?: string }
   | { name: "board"; base: Base }
 
 export function matchRoute(path: string): Route {
+  if (path === "/docs" || path === "/docs/") return { name: "docs" }
   const m = path.match(/^\/(app|demo)(\/.*)?$/)
   if (!m) return { name: "landing" }
   const base = `/${m[1]}` as Base
@@ -45,7 +47,7 @@ export function matchRoute(path: string): Route {
 /** "/app" or "/demo", whichever the user is in. Links inside the app use it. */
 export function useBase(): Base {
   const route = matchRoute(usePath())
-  return route.name === "landing" ? "/app" : route.base
+  return route.name === "landing" || route.name === "docs" ? "/app" : route.base
 }
 
 /** Intercept plain left clicks on internal links. */

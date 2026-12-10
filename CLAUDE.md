@@ -44,7 +44,7 @@ Coworkers' `cf` patch is only for containers. We have no containers, so we don't
 - `@callable()` = callable from the browser over WebSocket. Plain public methods = DO RPC only (hub ↔ bot). Never mark bot-internal methods `@callable()`.
 - Agent `state` is broadcast to every connected browser. **Never put secrets in state.**
 - Never add the `experimental` compat flag: deploys fail with error 10021. Flags: `nodejs_compat`, `durable_object_io_tasks_prevent_eviction`.
-- `AI` and `BROWSER` bindings are remote-only: `cf dev` needs `npx wrangler login`.
+- `AI` and `BROWSER` bindings are remote-only: `cf dev` needs `npx cf auth login`.
 - `cloudflare:workers` is server-only. Never import it from `src/web/**`.
 - Bindings are declared in `cloudflare.config.ts` with `bindings.*()` from `cf/config`. DOs use `exports.durableObject({ storage: "sqlite" })`.
 - Use `pnpm run deploy`, not `pnpm deploy`.
@@ -62,6 +62,7 @@ One Worker (`src/server.ts`) serves the SPA, `/agents/*` WebSockets, `/api/hooks
 - Bridge (`packages/bridge`): an outbound authenticated WS to `/api/bridge` using `BRIDGE_SECRET`. It spawns local `claude`/`codex`/`gemini` CLIs (Windows-safe) in an isolated temp dir and streams the chunks back. The cloud model is the fallback when the bridge is offline.
 - `src/shared/protocol.ts` is the single source of truth for every wire type.
 - Screens read `useHub()` / `useBot()` from `lib/hub-context` and `lib/bot-context` only. `/app` fills them from the live WebSockets (`lib/hub.tsx`, `lib/bot.tsx`); the public `/demo` fills them from an in-memory store (`src/web/demo/`). Screens must never import `agents/react` or call `fetch` directly, and links use `useBase()` so they work under both `/app` and `/demo`.
+- `/docs` (`components/Docs.tsx`) is the self-hosting guide: static content only, shared nav and copy blocks in `components/Site.tsx`. Keep it in step with README's "Run it" section.
 
 ## Design system (strict)
 - **Dark mode only.** Canvas `#0A0A0A`, panels `#0F0F0F`, raised `#161616`, text `#EDEDED` / `#A3A3A3` / muted `#7A7A7A`, borders `1px #242424`. Greys stay neutral. All colours are tokens in `src/web/styles.css` (`@theme`). Don't hard-code hex in components.

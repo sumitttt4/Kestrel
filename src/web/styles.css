@@ -206,3 +206,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .k-shimmer { animation: none; color: var(--k-base, var(--color-muted)); background: none; }
 }
+
+/* Long-form text on /docs (components/Docs.tsx). */
+.doc-body ul { list-style: disc; padding-left: 1.25rem; }
+.doc-body ol { list-style: decimal; padding-left: 1.25rem; }
+.doc-body li { margin-top: 0.4rem; }
+.doc-body li::marker { color: var(--color-muted); }
+.doc-body b { color: var(--color-ink); font-weight: 600; }
+.doc-body a:not([class]) {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-underline-offset: 2px;
+}

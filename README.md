@@ -2,6 +2,8 @@
 
 **A visual workbench for autonomous AI teammates, on Cloudflare Workers.**
 
+**[Live demo](https://kestrel-96h.pages.dev/demo) · [Docs: free vs. cloud](https://kestrel-96h.pages.dev/docs)**
+
 Kestrel gives each bot a job, a workspace and a real browser. You watch every step it takes, approve anything risky, and take over the browser when a site wants your password. It is open source and runs entirely in your own Cloudflare account.
 
 - **Workbench:** a resizable 3-pane view. On the left is the bot roster, in the middle the live action stream, and on the right a canvas with the browser, workspace files and artifacts.
@@ -48,11 +50,11 @@ All wire types live in `src/shared/protocol.ts`.
 
 ## Live demo
 
-`/demo` runs the real workbench screens on an in-memory store in your browser tab. It has three sample bots, an approval card, a sign-in takeover, a `/workspace` file tree, the Mission Board and the skill inspector. Approve, Deny, I'm done and typed prompts all respond with scripted, streamed replies.
+Try it at <https://kestrel-96h.pages.dev/demo>. `/demo` runs the real workbench screens on an in-memory store in your browser tab. It has three sample bots, an approval card, a sign-in takeover, a `/workspace` file tree, the Mission Board and the skill inspector. Approve, Deny, I'm done and typed prompts all respond with scripted, streamed replies.
 
 The demo never calls `/agents/*` or `/api/*`, never opens a WebSocket, and never touches Durable Objects, Browser Run or AI Gateway, so it costs nothing to host. Its code is a separate lazy chunk (`src/web/demo/`); the landing page and `/app` don't load it. Reloading starts it over.
 
-`/` and `/demo` stay public after you lock the real app with Cloudflare Access (see [Deploy](#deploy)).
+`/` and `/demo` stay public after you lock the real app with Cloudflare Access (see [Deploy 24/7 on Cloudflare](#deploy-247-on-cloudflare-5mo)).
 
 Check it end to end (needs Playwright with Chromium):
 
@@ -70,34 +72,67 @@ The hero and footer engravings live in `public/art/` (`statue.jpg`, `aqueduct.jp
 
 ## Run it
 
-You need Node 22+, pnpm 10, and a Cloudflare account with Workers AI and Browser Run.
+Two real ways to run Kestrel. The full guide, with copy buttons, is at [/docs](https://kestrel-96h.pages.dev/docs).
+
+| | **Local & free** | **24/7 cloud** |
+|---|---|---|
+| Cost | **$0/mo** | **$5/mo** (Cloudflare Workers Paid) |
+| Where | Your laptop (Windows, macOS or Linux) | Your own Cloudflare account |
+| Bots run | While your laptop and `pnpm dev` run | Around the clock |
+| Heavy work | Your `claude`, `codex` or `gemini` CLI via `pnpm bridge`, at no extra API cost | Same bridge while your laptop is awake; the cloud model otherwise |
+| Includes | The full `/app` workbench | Durable Objects, Browser Run with Live View takeover, schedules, webhooks, Dynamic Workers code runs |
+| Access control | Local `demo` user | Free Cloudflare Access on `/app`, `/agents/*` and `/api/*`; `/` and `/demo` stay public |
+
+Cloud cost breakdown:
+
+| What | Cost |
+|---|---|
+| Workers Paid plan (includes a monthly usage allowance) | $5/mo |
+| Cloudflare Access, Zero Trust free plan (up to 50 users) | $0 |
+| Local CLI bridge while your laptop is awake | $0 extra |
+| Background model for schedules and webhooks while it sleeps | Usually pennies/mo |
+| Heavy model or browser use beyond the allowance | Billed by use |
+
+Prices are Cloudflare's and can change; see [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/). Hosting just `/` and `/demo` on Cloudflare Pages is also $0 (see [below](#host-your-own-public-demo-0)).
+
+### Local & free ($0/mo)
+
+You need Node 22+, pnpm 10 (`corepack enable`), Git and a free Cloudflare account. Workers and Durable Objects run on your machine; the `AI` and `BROWSER` bindings always call Cloudflare, so `pnpm dev` needs you signed in. Light use fits in the free daily allowances.
 
 ```bash
-pnpm install
+git clone https://github.com/sumitttt4/Kestrel.git
+```
+
+```bash
+cd Kestrel && pnpm install
 ```
 
 ```bash
 cp .dev.vars.example .dev.vars
 ```
 
-`.dev.vars` keys (never commit this file):
-
-| Key | Needed | Purpose |
-|---|---|---|
-| `BRIDGE_SECRET` | yes | Shared secret the local bridge sends. Make one with `openssl rand -hex 32`. |
-| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | no | Turn on Access checks locally. Leave empty to be the `demo` user. |
-| `AI_GATEWAY_ID` | no | Route model calls through this AI Gateway. |
-| `GITHUB_TOKEN` | no | Read-only token for skill installs, to avoid GitHub's anonymous rate limit. |
+On Windows (PowerShell) use `Copy-Item .dev.vars.example .dev.vars`. Then set `BRIDGE_SECRET` in `.dev.vars` to a long random string (`openssl rand -hex 32`).
 
 ```bash
-npx wrangler login
+npx cf auth login
 ```
 
 ```bash
 pnpm dev
 ```
 
-Open <http://localhost:3000> for the landing page, or `/app` for the workbench. The `AI` and `BROWSER` bindings are remote-only, so `pnpm dev` needs you to be logged in. With no Access configured, you are the local `demo` user.
+Open <http://localhost:3000/app>. With no Access configured, you are the local `demo` user. To send heavy work to your CLI subscription, run `pnpm bridge` in a second terminal (see [Local CLI bridge](#local-cli-bridge)).
+
+`.dev.vars` keys (never commit this file):
+
+| Key | Local | Production | Purpose |
+|---|---|---|---|
+| `BRIDGE_SECRET` | set it (for the bridge) | required secret | Shared secret the local bridge sends as a Bearer token. |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | leave empty | required to lock `/app` | Turn on Access JWT checks. Empty means the `demo` user. |
+| `AI_GATEWAY_ID` | optional | optional | Route model calls through this AI Gateway (empty uses `default`). |
+| `GITHUB_TOKEN` | optional | optional secret | Read-only token for skill installs, to avoid GitHub's anonymous rate limit. |
+
+No AI provider keys are needed: `@cf/…` models run on Workers AI. For a model like `anthropic/…`, set it as `MODEL` and keep the provider key in AI Gateway (or use its Unified Billing).
 
 Other commands:
 
@@ -113,41 +148,44 @@ pnpm test
 pnpm build
 ```
 
-```bash
-pnpm run deploy
-```
+### Deploy 24/7 on Cloudflare ($5/mo)
 
-Use `pnpm run deploy`, not `pnpm deploy` (that one is a pnpm builtin).
+Subscribe to Workers Paid first; the free plan's daily limits are too tight for bots that run all day.
 
-### Deploy
-
-1. Deploy the Worker (named `kestrel`):
+1. Sign in and, optionally, create an AI Gateway (then set `AI_GATEWAY_ID: "kestrel"` in `cloudflare.config.ts`):
 
    ```bash
-   pnpm run deploy
+   npx cf auth login
    ```
-
-2. Add the bridge secret, in the dashboard (Workers → kestrel → Settings → Variables and Secrets) or with:
 
    ```bash
-   npx cf workers secrets update BRIDGE_SECRET --worker kestrel --type secret_text --text "<your secret>"
+   npx cf ai-gateway gateways create --id kestrel
    ```
 
-   The value ends up in your shell history; the dashboard avoids that.
+2. Put production secrets in `.dev.vars.production` (git-ignored), with a different `BRIDGE_SECRET` from your local one, then deploy the Worker named `kestrel`:
 
-3. In Cloudflare Zero Trust, create a self-hosted Access application on your Worker's hostname that covers only these paths: `/app*`, `/agents/*` and `/api/*`. Leave `/` and `/demo` out of it so the landing page and the in-memory demo stay public.
-4. If you use webhooks or the local bridge, add a **Bypass** policy for `/api/hooks/*` and `/api/bridge`. Those callers can't sign in to Access; the Worker checks their own per-bot token or `BRIDGE_SECRET` first.
-5. Set `ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`) and `ACCESS_AUD` (the application's AUD tag) in `cloudflare.config.ts`, then deploy again. From then on each signed-in email gets its own hub and bots.
+   ```bash
+   npx cf deploy --secrets-file .dev.vars.production
+   ```
 
-### Static preview on Cloudflare Pages
+   Until step 4 is done, anyone with the URL can use `/app`, so finish locking it before you share it.
 
-The landing page and `/demo` run entirely in the browser, so they can be hosted for free without the Worker:
+3. Lock it with Cloudflare Access. Use a **self-hosted Access application on a public hostname**, not the Worker-level Access switch (that locks the whole Worker, landing page and `/demo` included). A self-hosted app needs a hostname on a domain in your account, so first add one under Workers → kestrel → Settings → Domains & Routes.
+   - In Zero Trust → Access → Applications, add a **Self-hosted** application with three public hostnames on that domain, at the paths `app`, `agents` and `api`, and an Allow policy for your email.
+   - Add a second self-hosted application for the paths `api/bridge` and `api/hooks` with a **Bypass** policy for everyone. The bridge and webhook senders can't sign in to Access; the Worker checks `BRIDGE_SECRET` and each bot's own webhook token instead.
+4. Set `ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`) and `ACCESS_AUD` (the application's AUD tag) in `cloudflare.config.ts`, and deploy again. From then on each signed-in email gets its own hub and bots.
+
+`pnpm run deploy` also works (it runs `cf deploy`); use `pnpm run deploy`, not `pnpm deploy`, which is a pnpm builtin. You can also add secrets in the dashboard (Workers → kestrel → Settings → Variables and Secrets).
+
+### Host your own public demo ($0)
+
+The landing page, `/demo` and `/docs` run entirely in the browser, so they can be hosted for free on Cloudflare Pages without the Worker:
 
 ```bash
 pnpm run build:static
 ```
 
-This builds into `dist-static/` with no Cloudflare credentials. In Pages, set the build command to `pnpm run build:static` and the output directory to `dist-static`. Its `_redirects` sends `/app` to `/demo`, since the real workbench needs the Worker; Pages serves `index.html` for every other route on its own.
+This builds into `dist-static/` with no Cloudflare credentials. In Pages, set the build command to `pnpm run build:static`, the output directory to `dist-static`, and the environment variable `NODE_VERSION=22`. Its `_redirects` sends `/app` to `/demo`, since the real workbench needs the Worker; Pages serves `index.html` for every other route on its own, so refreshing `/demo` or `/docs` works.
 
 Link previews (`public/og.png` plus Open Graph and Twitter tags) use absolute URLs based on `https://kestrel-96h.pages.dev`. On a custom domain, set `VITE_SITE_URL` (for example `https://kestrel.example.com`) in the Pages build environment.
 
@@ -186,7 +224,7 @@ On Windows (PowerShell):
 $env:KESTREL_URL="https://kestrel.<you>.workers.dev"; $env:KESTREL_USER="you@example.com"; $env:BRIDGE_SECRET="<same secret as the Worker>"; pnpm bridge
 ```
 
-`KESTREL_USER` is the email you sign in to Access with, or `demo` when Access is off.
+`KESTREL_USER` is the email you sign in to Access with, or `demo` when Access is off. Next to a local `pnpm dev`, use `KESTREL_URL=http://localhost:3000` and the `BRIDGE_SECRET` from `.dev.vars`.
 
 - It finds `claude`, `codex` and `gemini` on your `PATH`. On Windows it uses `PATHEXT`, so `.cmd` shims work.
 - Each task runs in a fresh temp folder that is deleted afterwards. The prompt goes in over stdin, so no shell quoting is involved.

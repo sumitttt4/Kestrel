@@ -6,6 +6,7 @@ import type { HubContextValue } from "../lib/hub-context"
 import { BotContext, BotProviderContext, useCanvasState } from "../lib/bot-context"
 import type { BotChat, BotContextValue } from "../lib/bot-context"
 import { Shell } from "../components/Shell"
+import { linkProps } from "../lib/router"
 import { DemoStore } from "./store"
 
 const REPO_URL = "https://github.com/sumitttt4/Kestrel"
@@ -114,6 +115,12 @@ function DemoBadge({ onReset }: { onReset: () => void }) {
       >
         <RotateCcw size={13} />
       </button>
+      <a
+        {...linkProps("/docs")}
+        className="hidden h-7 shrink-0 items-center rounded-md px-2 text-[12px] font-medium whitespace-nowrap text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink md:inline-flex"
+      >
+        Docs
+      </a>
       <a
         href={SELF_HOST_URL}
         target="_blank"

@@ -11,6 +11,12 @@ describe("matchRoute", () => {
     expect(matchRoute("/demo/bots/a%20b/")).toEqual({ name: "workbench", base: "/demo", botId: "a b" })
   })
 
+  it("serves the docs page at /docs", () => {
+    expect(matchRoute("/docs")).toEqual({ name: "docs" })
+    expect(matchRoute("/docs/")).toEqual({ name: "docs" })
+    expect(matchRoute("/docsx")).toEqual({ name: "landing" })
+  })
+
   it("does not treat look-alike paths as the app", () => {
     expect(matchRoute("/demos")).toEqual({ name: "landing" })
     expect(matchRoute("/application")).toEqual({ name: "landing" })

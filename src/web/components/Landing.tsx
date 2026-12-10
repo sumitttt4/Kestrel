@@ -3,12 +3,12 @@ import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, Lay
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
+import { CodeBlock, REPO_URL, SiteNav, useScrollToHash } from "./Site"
 import { ShimmeringText } from "./ui/shimmering-text"
 import { BotAvatar, PixelBot } from "./BotAvatar"
 import { DitherEdge, Engraving, useImageAvailable } from "./Engraving"
 import type { BotLook, BotStatus } from "@/shared/protocol"
 
-const REPO_URL = "https://github.com/sumitttt4/Kestrel"
 
 // Fixed looks for the bots on this page, spread around the colour wheel.
 const LOOKS: Record<string, BotLook> = {
@@ -37,9 +37,10 @@ function BotParade({ size = 44, className }: { size?: number; className?: string
 }
 
 export function Landing() {
+  useScrollToHash()
   return (
     <div className="min-h-full bg-canvas text-ink">
-      <Nav />
+      <SiteNav page="landing" />
       <Hero />
       <ProductWindow />
       <Statement />
@@ -47,35 +48,13 @@ export function Landing() {
       <Team />
       <BringYourAI />
       <HowItWorks />
+      <RunIt />
       <Faq />
       <Footer />
     </div>
   )
 }
 
-
-function Nav() {
-  return (
-    <header className="sticky top-0 z-20 border-b border-divider bg-canvas">
-      <div className="mx-auto flex h-14 max-w-[1120px] items-center justify-between px-6">
-        <Wordmark />
-        <nav className="flex items-center gap-1 text-[13px]">
-          <a href="#how" className="hidden rounded-md px-3 py-1.5 text-ink-2 hover:text-ink sm:block">How it works</a>
-          <a href="#faq" className="hidden rounded-md px-3 py-1.5 text-ink-2 hover:text-ink sm:block">FAQ</a>
-          <a href={REPO_URL} className="rounded-md px-3 py-1.5 text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a {...linkProps("/app")} className="hidden rounded-md px-3 py-1.5 text-ink-2 hover:text-ink md:block">
-            Sign in
-          </a>
-          <a {...linkProps("/demo")} className="ml-1 inline-flex h-8 items-center gap-1.5 rounded-md px-3 font-semibold whitespace-nowrap transition-colors duration-150 bg-accent text-on-accent hover:bg-accent-hover">
-            Try live demo
-          </a>
-        </nav>
-      </div>
-    </header>
-  )
-}
 
 // Halftone engravings, recoloured into a blue duotone at full size (see Engraving).
 // `sky` is the luminance of each picture's flat backdrop.
@@ -610,7 +589,7 @@ function HowItWorks() {
     },
   ]
   return (
-    <section id="how" className="mx-auto max-w-[1120px] px-6 pb-28">
+    <section id="how" className="mx-auto scroll-mt-20 max-w-[1120px] px-6 pb-28">
       <h2 className="max-w-[18ch] font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">from deploy to a working bot in a few minutes.</h2>
       <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => (
@@ -624,6 +603,122 @@ function HowItWorks() {
         ))}
       </ol>
     </section>
+  )
+}
+
+/** The two real ways to run Kestrel, side by side, with the commands to start. */
+function RunIt() {
+  return (
+    <section id="run" className="mx-auto max-w-[1120px] scroll-mt-20 px-6 pb-28">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <div className="font-mono text-[12px] text-accent-text">run it yourself</div>
+          <h2 className="mt-2 max-w-[20ch] font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">free on your laptop, or always on in the cloud.</h2>
+        </div>
+        <a {...linkProps("/docs")} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-panel px-4 text-[13.5px] font-medium text-ink transition-colors hover:border-line-focus hover:bg-raised">
+          Read the full docs <ArrowRight size={15} />
+        </a>
+      </div>
+
+      <div className="mt-10 grid gap-3 lg:grid-cols-2">
+        <PlanCard
+          name="Local & free"
+          price="$0"
+          blurb="The full /app workbench on your own Windows, macOS or Linux machine. Bots run while your laptop and pnpm dev are running."
+          points={[
+            "Clone, install and run in about five minutes",
+            "pnpm bridge sends heavy work to the claude, codex or gemini CLI you're already signed in to, at no extra API cost",
+            "Models and the browser run on your free Cloudflare account, within its free daily allowances",
+            "Host just the landing page and /demo on Cloudflare Pages with pnpm run build:static, also $0",
+          ]}
+          code={"git clone https://github.com/sumitttt4/Kestrel.git\ncd Kestrel && pnpm install\ncp .dev.vars.example .dev.vars\npnpm dev   # http://localhost:3000/app"}
+          more={{ label: "Local quickstart", href: "/docs#local" }}
+        />
+        <PlanCard
+          featured
+          name="24/7 cloud"
+          price="$5"
+          blurb="Always-on bots on Cloudflare Workers Paid: they keep working, checking and answering webhooks while your laptop sleeps."
+          points={[
+            "Durable Objects keep each bot's chat, files and rules",
+            "Browser Run with Live View takeover, scheduled checks and webhooks",
+            "Code runs in Dynamic Workers sandboxes",
+            "Free Cloudflare Access locks /app, /agents/* and /api/* to your email; / and /demo stay public",
+          ]}
+          code={"npx cf auth login\nnpx cf deploy --secrets-file .dev.vars.production"}
+          costs={[
+            ["Workers Paid plan", "$5/mo"],
+            ["Cloudflare Access (up to 50 users)", "$0"],
+            ["Local CLI bridge, laptop awake", "$0 extra"],
+            ["Background model, laptop asleep", "pennies/mo"],
+          ]}
+          more={{ label: "Deploy guide", href: "/docs#deploy" }}
+        />
+      </div>
+      <p className="mt-4 text-[12.5px] text-muted">
+        Prices are Cloudflare's. The $5 plan includes a monthly allowance; heavy use of models or the browser beyond it is billed by use.{" "}
+        <a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noreferrer" className="text-ink-2 underline underline-offset-2 hover:text-ink">
+          Workers pricing
+        </a>
+      </p>
+    </section>
+  )
+}
+
+function PlanCard({
+  name,
+  price,
+  blurb,
+  points,
+  code,
+  costs,
+  more,
+  featured = false,
+}: {
+  name: string
+  price: string
+  blurb: string
+  points: string[]
+  code: string
+  costs?: [string, string][]
+  more: { label: string; href: string }
+  featured?: boolean
+}) {
+  return (
+    <div className={cx("flex min-w-0 flex-col rounded-[22px] border p-5 sm:p-7", featured ? "border-accent/50 bg-raised" : "border-line bg-panel")}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="text-[15px] font-semibold tracking-[-0.01em]">{name}</div>
+          <p className="mt-1.5 max-w-[44ch] text-[13.5px] leading-relaxed text-ink-2">{blurb}</p>
+        </div>
+        <div className="shrink-0 text-right">
+          <span className="font-display text-[40px] leading-none font-semibold tracking-[-0.04em]">{price}</span>
+          <span className="text-[13px] text-muted">/mo</span>
+        </div>
+      </div>
+      <ul className="mt-5 space-y-2.5 text-[13.5px] text-ink-2">
+        {points.map((p) => (
+          <li key={p} className="flex gap-2.5">
+            <Check size={15} className={cx("mt-0.5 shrink-0", featured ? "text-accent-text" : "text-dot-working")} />
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+      {costs && (
+        <dl className="mt-5 divide-y divide-divider rounded-xl border border-line bg-panel text-[13px]">
+          {costs.map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between gap-4 px-4 py-2">
+              <dt className="text-ink-2">{k}</dt>
+              <dd className="font-mono text-[12.5px] text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <CodeBlock code={code} className="mt-5" />
+      <a {...linkProps(more.href)} className="mt-5 inline-flex items-center gap-1.5 self-start text-[13.5px] font-medium text-accent-text hover:underline hover:underline-offset-4">
+        {more.label} <ArrowRight size={14} />
+      </a>
+    </div>
   )
 }
 
@@ -661,7 +756,7 @@ const FAQ = [
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <section id="faq" className="mx-auto grid max-w-[1120px] gap-12 px-6 pb-32 lg:grid-cols-[1fr_1.5fr]">
+    <section id="faq" className="mx-auto scroll-mt-20 grid max-w-[1120px] gap-12 px-6 pb-32 lg:grid-cols-[1fr_1.5fr]">
       <div>
         <h2 className="font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">questions.</h2>
         <p className="mt-3 text-[14.5px] text-ink-2">
@@ -765,7 +860,7 @@ function Footer() {
             <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
               Try live demo <ArrowRight size={16} />
             </a>
-            <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
+            <a {...linkProps("/docs")} className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
               <KeyRound size={16} /> Self-host guide
             </a>
           </div>
@@ -777,8 +872,8 @@ function Footer() {
               <Wordmark className="text-white" />
               <p className="mt-3 max-w-[30ch] text-white/75">A team of AI bots you can watch work, on your own Cloudflare account.</p>
             </div>
-            <FooterCol title="product" links={[["Live demo", "/demo", true], ["How it works", "#how"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
-            <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", `${REPO_URL}#run-it`], ["Report an issue", `${REPO_URL}/issues`]]} />
+            <FooterCol title="product" links={[["Live demo", "/demo", true], ["Docs", "/docs", true], ["Free vs. cloud", "#run"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
+            <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", "/docs#deploy", true], ["Report an issue", `${REPO_URL}/issues`]]} />
           </div>
           <div className="mt-10 flex flex-col gap-1.5 border-t border-white/20 pt-5 font-mono text-[11px] text-white/65">
             <span>MIT licensed. Bots, chats and numbers in the previews are sample data.</span>
