@@ -52,7 +52,7 @@ All wire types live in `src/shared/protocol.ts`.
 
 The demo never calls `/agents/*` or `/api/*`, never opens a WebSocket, and never touches Durable Objects, Browser Run or AI Gateway, so it costs nothing to host. Its code is a separate lazy chunk (`src/web/demo/`); the landing page and `/app` don't load it. Reloading starts it over.
 
-To keep `/` and `/demo` public while locking the real app, point your Cloudflare Access application at these paths only: `/app*`, `/agents/*` and `/api/*`. If you use webhooks or the local bridge, add a Bypass policy for `/api/hooks/*` and `/api/bridge`: callers there can't sign in to Access, and the Worker checks their own tokens before anything else.
+`/` and `/demo` stay public after you lock the real app with Cloudflare Access (see [Deploy](#deploy)).
 
 Check it end to end (needs Playwright with Chromium):
 
@@ -66,7 +66,7 @@ pnpm check:demo
 
 ### Landing art
 
-The hero and footer use two halftone engravings on a flat blue background, shown whole and recoloured into the site's blue duotone in the browser (`src/web/components/Engraving.tsx`). Put them at `public/art/statue.jpg` (the statue with a laptop) and `public/art/aqueduct.jpg` (the aqueduct with cables). If you swap in other art, set its backdrop luminance (`sky`) in `Landing.tsx` so the backdrop blends into the band. Without the files, the hero and footer fall back to centred text on blue.
+The hero and footer engravings live in `public/art/` (`statue.jpg`, `aqueduct.jpg`) and are recoloured into the site's blue in the browser (`src/web/components/Engraving.tsx`). To swap them, keep a flat backdrop and set its luminance (`sky`) in `Landing.tsx` so it blends into the band. Without the files, both bands fall back to centred text.
 
 ## Run it
 
@@ -79,6 +79,15 @@ pnpm install
 ```bash
 cp .dev.vars.example .dev.vars
 ```
+
+`.dev.vars` keys (never commit this file):
+
+| Key | Needed | Purpose |
+|---|---|---|
+| `BRIDGE_SECRET` | yes | Shared secret the local bridge sends. Make one with `openssl rand -hex 32`. |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | no | Turn on Access checks locally. Leave empty to be the `demo` user. |
+| `AI_GATEWAY_ID` | no | Route model calls through this AI Gateway. |
+| `GITHUB_TOKEN` | no | Read-only token for skill installs, to avoid GitHub's anonymous rate limit. |
 
 ```bash
 npx wrangler login
@@ -110,6 +119,24 @@ pnpm run deploy
 
 Use `pnpm run deploy`, not `pnpm deploy` (that one is a pnpm builtin).
 
+### Deploy
+
+1. Deploy the Worker (named `kestrel`):
+
+   ```bash
+   pnpm run deploy
+   ```
+
+2. Add the bridge secret, in the dashboard (Workers → kestrel → Settings → Variables and Secrets) or with:
+
+   ```bash
+   npx wrangler secret put BRIDGE_SECRET --name kestrel
+   ```
+
+3. In Cloudflare Zero Trust, create a self-hosted Access application on your Worker's hostname that covers only these paths: `/app*`, `/agents/*` and `/api/*`. Leave `/` and `/demo` out of it so the landing page and the in-memory demo stay public.
+4. If you use webhooks or the local bridge, add a **Bypass** policy for `/api/hooks/*` and `/api/bridge`. Those callers can't sign in to Access; the Worker checks their own per-bot token or `BRIDGE_SECRET` first.
+5. Set `ACCESS_TEAM_DOMAIN` (e.g. `yourteam.cloudflareaccess.com`) and `ACCESS_AUD` (the application's AUD tag) in `cloudflare.config.ts`, then deploy again. From then on each signed-in email gets its own hub and bots.
+
 ### Configuration
 
 Plain variables are set in `cloudflare.config.ts`:
@@ -139,6 +166,14 @@ BRIDGE_SECRET=<same secret as the Worker> \
 pnpm bridge
 ```
 
+On Windows (PowerShell):
+
+```powershell
+$env:KESTREL_URL="https://kestrel.<you>.workers.dev"; $env:KESTREL_USER="you@example.com"; $env:BRIDGE_SECRET="<same secret as the Worker>"; pnpm bridge
+```
+
+`KESTREL_USER` is the email you sign in to Access with, or `demo` when Access is off.
+
 - It finds `claude`, `codex` and `gemini` on your `PATH`. On Windows it uses `PATHEXT`, so `.cmd` shims work.
 - Each task runs in a fresh temp folder that is deleted afterwards. The prompt goes in over stdin, so no shell quoting is involved.
 - It spawns CLIs through `cross-spawn` with `windowsHide`, so no console windows flash up.
@@ -157,7 +192,7 @@ To use the bridge for a bot, open the bot's settings and turn on **Prefer my loc
 
 ## Credits
 
-The architecture is inspired by [fayazara/coworkers](https://github.com/fayazara/coworkers) (MIT), which is used as a blueprint. All code in this repository was written from scratch. The landing page's structure takes cues from DuskBot; no code, styles, art or copy were reused.
+The architecture is inspired by [fayazara/coworkers](https://github.com/fayazara/coworkers) by Fayaz Ahmed, released under the MIT License, which served as the blueprint. All code in this repository was written from scratch. The landing page's structure takes cues from DuskBot; no code, styles, art or copy were reused.
 
 ## License
 

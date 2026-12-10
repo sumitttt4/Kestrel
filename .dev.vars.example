@@ -1,5 +1,5 @@
 # Copy to .dev.vars for `pnpm dev`. Never commit .dev.vars.
-# For production: `npx wrangler secret put BRIDGE_SECRET` (or your cf CLI equivalent).
+# For production: add BRIDGE_SECRET as a Worker secret (see "Deploy" in the README).
 
 # Shared secret the local bridge sends as "Authorization: Bearer ...".
 # Generate one with: openssl rand -hex 32
