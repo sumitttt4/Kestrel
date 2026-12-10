@@ -2,6 +2,8 @@
 
 **A visual workbench for autonomous AI teammates, on Cloudflare Workers.**
 
+[![CI](https://github.com/sumitttt4/Kestrel/actions/workflows/ci.yml/badge.svg)](https://github.com/sumitttt4/Kestrel/actions/workflows/ci.yml)
+
 **[Live demo](https://kestrel-96h.pages.dev/demo) · [Docs: free vs. cloud](https://kestrel-96h.pages.dev/docs)**
 
 Kestrel gives each bot a job, a workspace and a real browser. You watch every step it takes, approve anything risky, and take over the browser when a site wants your password. It is open source and runs entirely in your own Cloudflare account.
