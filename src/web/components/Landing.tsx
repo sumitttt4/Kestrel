@@ -109,68 +109,151 @@ const DEMO_BOTS: { name: string; job: string; status: BotStatus }[] = [
 
 function ProductWindow() {
   return (
-    <section className="mx-auto max-w-[1120px] px-6 pb-24">
-      <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_24px_64px_-40px_rgba(0,0,0,0.35)]">
-        <div className="flex h-10 items-center gap-2 border-b border-divider px-4">
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="size-2.5 rounded-full bg-line" />
-          <span className="ml-3 font-mono text-[11.5px] text-muted">kestrel.example.workers.dev/app/bots/scout</span>
+    <section className="relative mx-auto max-w-[1120px] px-6 pt-20 pb-24">
+      <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-[560px]">
+          <div className="text-[12px] font-semibold tracking-[0.06em] text-accent-text uppercase">The workbench</div>
+          <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">every step, in the open</h2>
         </div>
-        <div className="grid min-h-[420px] grid-cols-1 text-left md:grid-cols-[210px_1fr_1fr]">
-          <div className="hidden border-r border-divider p-2 md:block">
-            <div className="px-2 pt-1 pb-2 text-[11px] font-medium tracking-[0.04em] text-muted uppercase">Bots</div>
-            {DEMO_BOTS.map((b, i) => (
-              <div key={b.name} className={cx("flex items-start gap-2.5 rounded-lg px-2 py-2", i === 0 && "bg-hover")}>
-                <BotAvatar id={b.name.toLowerCase()} size={26} status={b.status} />
-                <div className="min-w-0">
-                  <div className="text-[13px] font-medium">{b.name}</div>
-                  <div className="truncate text-[11.5px] text-muted">{b.job}</div>
+        <p className="max-w-[40ch] text-[15px] leading-relaxed text-ink-2 md:text-right">
+          Chat on the left, the bot&apos;s own browser on the right. Nothing happens off screen.
+        </p>
+      </div>
+
+      <div className="relative">
+        <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_40px_120px_-70px_var(--color-accent)] ring-1 ring-accent/15">
+          <div className="flex h-10 items-center gap-2 border-b border-divider px-4">
+            <span className="size-2.5 rounded-full bg-line" />
+            <span className="size-2.5 rounded-full bg-line" />
+            <span className="size-2.5 rounded-full bg-line" />
+            <span className="ml-3 truncate font-mono text-[11.5px] text-muted">kestrel.example.workers.dev/app/bots/scout</span>
+            <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-medium text-accent-text sm:flex">
+              <span className="size-1.5 rounded-full bg-dot-working" /> 2 bots working
+            </span>
+          </div>
+          <div className="grid min-h-[460px] grid-cols-1 text-left md:grid-cols-[210px_1fr_1.1fr]">
+            <div className="hidden border-r border-divider p-2 md:block">
+              <div className="px-2 pt-1 pb-2 text-[11px] font-medium tracking-[0.04em] text-muted uppercase">Bots</div>
+              {DEMO_BOTS.map((b, i) => (
+                <div key={b.name} className={cx("relative flex items-start gap-2.5 rounded-lg px-2 py-2", i === 0 && "bg-hover before:absolute before:inset-y-2 before:-left-2 before:w-0.5 before:rounded-full before:bg-accent")}>
+                  <BotAvatar id={b.name.toLowerCase()} size={26} status={b.status} />
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-medium">{b.name}</div>
+                    <div className="truncate text-[11.5px] text-muted">{b.job}</div>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-          <div className="space-y-3 border-r border-divider p-4 text-[13px]">
-            <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-hover px-3 py-2">Check the three pricing pages and tell me what moved this week.</div>
-            <DemoStep title="Read page" detail="acme.dev/pricing" note="Kitesurf · 1.2s" />
-            <DemoStep title="Read page" detail="northwind.io/plans" note="Kitesurf · 0.9s" />
-            <DemoStep title="Write file" detail="reports/pricing-dec-10.md" note="created" />
-            <div className="rounded-xl border border-warn-line bg-warn-soft p-3">
-              <div className="text-[12px] font-semibold text-ink">Needs approval · Run code</div>
-              <div className="mt-1 font-mono text-[11.5px] text-ink-2">python diff_prices.py</div>
-              <div className="mt-2.5 flex gap-2">
-                <span className="rounded-md bg-ink px-2.5 py-1 text-[12px] font-medium text-canvas">Approve</span>
-                <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
-              </div>
+              ))}
             </div>
-          </div>
-          <div className="hidden flex-col md:flex">
-            <div className="flex h-9 items-center gap-2 border-b border-divider px-3 text-[12px] text-ink-2">
-              <span className="size-1.5 rounded-full bg-dot-working" /> Driving the browser
-              <span className="truncate font-mono text-[11px] text-muted">contoso.com/pricing</span>
-            </div>
-            <div className="flex-1 space-y-3 bg-canvas p-5">
-              <div className="h-4 w-1/3 rounded bg-line" />
-              <div className="grid grid-cols-3 gap-3">
-                {["Starter", "Team", "Scale"].map((t, i) => (
-                  <div key={t} className={cx("rounded-lg border p-3", i === 1 ? "border-accent/60 bg-accent/[0.06]" : "border-line bg-panel")}>
-                    <div className="text-[11.5px] text-ink-2">{t}</div>
-                    <div className={cx("mt-1 text-[18px] font-semibold tracking-[-0.02em]", i === 1 && "text-accent-text")}>${[9, 29, 99][i]}</div>
-                    <div className="mt-3 space-y-1.5">
-                      <div className="h-1.5 rounded bg-line" />
-                      <div className="h-1.5 w-2/3 rounded bg-line" />
+
+            <div className="flex flex-col border-r border-divider p-4 text-[13px]">
+              <div className="space-y-3">
+                <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-hover px-3 py-2">Check the three pricing pages and tell me what moved this week.</div>
+                <DemoStep title="Read page" detail="acme.dev/pricing" note="Kitesurf · 1.2s" />
+                <DemoStep title="Read page" detail="northwind.io/plans" note="Kitesurf · 0.9s" />
+                <DemoStep title="Write file" detail="reports/pricing-dec-10.md" note="created" />
+                <div className="rounded-xl border border-warn-line bg-warn-soft p-3">
+                  <div className="text-[12px] font-semibold text-ink">Needs approval · Run code</div>
+                  <div className="mt-1 font-mono text-[11.5px] text-ink-2">python diff_prices.py</div>
+                  <div className="mt-2.5 flex gap-2">
+                    <span className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent">Approve</span>
+                    <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
+                  </div>
+                </div>
+                <div className="flex gap-2.5">
+                  <BotAvatar id="scout" size={22} />
+                  <div className="min-w-0 rounded-xl border border-line bg-raised px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">
+                    <span className="text-ink">Contoso raised Team from $25 to $29.</span> Acme and Northwind didn&apos;t change. Report saved.
+                    <div className="mt-2 flex w-fit items-center gap-1.5 rounded-md border border-line bg-panel px-2 py-1 font-mono text-[11px] text-ink-2">
+                      <LayoutGrid size={11} className="text-accent-text" /> pricing-dec-10.md
                     </div>
                   </div>
-                ))}
+                </div>
               </div>
-              <div className="h-24 rounded-lg border border-line bg-panel" />
+              <div className="mt-auto flex items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 pt-2 text-[12.5px] text-muted">
+                Message Scout…
+                <span className="ml-auto grid size-6 place-items-center rounded-md bg-accent text-on-accent">
+                  <ArrowRight size={12} />
+                </span>
+              </div>
+            </div>
+
+            <div className="hidden flex-col md:flex">
+              <div className="flex h-9 items-center gap-2 border-b border-divider px-3 text-[12px] text-ink-2">
+                <span className="size-1.5 rounded-full bg-dot-working" /> Driving the browser
+                <span className="truncate font-mono text-[11px] text-muted">contoso.com/pricing</span>
+                <span className="ml-auto flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[11px] text-ink-2">
+                  <Hand size={11} /> Take over
+                </span>
+              </div>
+              <div className="flex-1 bg-canvas p-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold">
+                    <span className="size-3 rounded-sm bg-tint-steel/70" /> contoso
+                  </div>
+                  <div className="flex gap-3 text-[10.5px] text-muted">
+                    <span>Product</span>
+                    <span className="text-ink-2">Pricing</span>
+                    <span>Docs</span>
+                  </div>
+                </div>
+                <div className="mt-6 text-center">
+                  <div className="font-display text-[20px] font-semibold tracking-[-0.03em]">Simple pricing</div>
+                  <div className="mt-1 text-[11px] text-muted">Monthly, cancel any time.</div>
+                </div>
+                <div className="mt-5 grid grid-cols-3 gap-2.5">
+                  {PLANS.map((p) => (
+                    <div key={p.name} className={cx("relative rounded-lg border p-3", p.changed ? "border-accent/70 bg-accent/[0.07]" : "border-line bg-panel")}>
+                      {p.changed && <span className="absolute -top-2 right-2 rounded-full bg-accent px-1.5 py-px text-[9.5px] font-semibold text-on-accent">changed</span>}
+                      <div className="text-[11px] text-ink-2">{p.name}</div>
+                      <div className="mt-1 flex items-baseline gap-1.5">
+                        <span className={cx("text-[18px] font-semibold tracking-[-0.02em]", p.changed && "text-accent-text")}>${p.price}</span>
+                        {p.was && <span className="text-[11px] text-muted line-through">${p.was}</span>}
+                      </div>
+                      <ul className="mt-2.5 space-y-1 text-[10.5px] text-muted">
+                        {p.features.map((f) => (
+                          <li key={f} className="flex items-center gap-1">
+                            <Check size={9} className="shrink-0" /> {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-accent/40 px-3 py-2 text-[11px] text-ink-2">
+                  <Eye size={12} className="text-accent-text" /> Scout is reading the Team plan
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <div className="mt-10 grid gap-6 sm:grid-cols-3">
+        {[
+          { icon: Eye, title: "See every step", body: "Each page read, file written and command run shows up as it happens." },
+          { icon: Hand, title: "Approve the risky ones", body: "Anything you mark ask-first waits for your click before it runs." },
+          { icon: KeyRound, title: "Take the wheel", body: "When a site wants your password, you type it in the live browser, not the bot." },
+        ].map(({ icon: Icon, title, body }) => (
+          <div key={title} className="flex gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent-text">
+              <Icon size={15} />
+            </span>
+            <div>
+              <div className="text-[14px] font-medium">{title}</div>
+              <div className="mt-1 text-[13px] leading-relaxed text-ink-2">{body}</div>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }
+
+const PLANS = [
+  { name: "Starter", price: 9, features: ["1 seat", "Email support"] },
+  { name: "Team", price: 29, was: 25, changed: true, features: ["5 seats", "SSO"] },
+  { name: "Scale", price: 99, features: ["Unlimited", "Audit log"] },
+]
 
 function DemoStep({ title, detail, note }: { title: string; detail: string; note: string }) {
   return (
