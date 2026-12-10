@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, LayoutGrid, Plus, Terminal } from "lucide-react"
+import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, LayoutGrid, Lock, MousePointer2, Plus, Terminal } from "lucide-react"
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
@@ -182,98 +182,121 @@ function ProductWindow() {
               ))}
             </div>
 
-            <div className="flex flex-col border-r border-divider p-4 text-[13px]">
-              <div className="space-y-3">
-                <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-hover px-3 py-2">Check the three pricing pages and tell me what moved this week.</div>
-                <DemoStep title="Read page" detail="acme.dev/pricing" note="Kitesurf · 1.2s" />
-                <DemoStep title="Read page" detail="northwind.io/plans" note="Kitesurf · 0.9s" />
-                <DemoStep title="Write file" detail="reports/pricing-dec-10.md" note="created" />
-                <div className="rounded-xl border border-warn-line bg-warn-soft p-3">
-                  <div className="text-[12px] font-semibold text-ink">Needs approval · Run code</div>
-                  <div className="mt-1 font-mono text-[11.5px] text-ink-2">python diff_prices.py</div>
-                  <div className="mt-2.5 flex gap-2">
-                    <span className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent">Approve</span>
-                    <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
-                  </div>
+            <div className="flex flex-col gap-3 border-r border-divider p-4 text-[13px]">
+              <div className="ml-auto w-fit max-w-[85%] rounded-xl bg-hover px-3 py-2">Check the three pricing pages and tell me what moved this week.</div>
+              <div className="rounded-xl border border-line bg-panel">
+                <div className="flex items-center gap-2 border-b border-divider px-3 py-2 text-[11.5px] text-muted">
+                  <Terminal size={12} /> 3 steps <span className="ml-auto font-mono">2.4s</span>
                 </div>
-                <div className="flex gap-2.5">
-                  <Bot id="scout" size={22} />
-                  <div className="min-w-0 rounded-xl border border-line bg-raised px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">
-                    <span className="text-ink">Contoso raised Team from $25 to $29.</span> Acme and Northwind didn&apos;t change. Report saved.
-                    <div className="mt-2 flex w-fit items-center gap-1.5 rounded-md border border-line bg-panel px-2 py-1 font-mono text-[11px] text-ink-2">
-                      <LayoutGrid size={11} className="text-accent-text" /> pricing-dec-10.md
-                    </div>
+                <div className="space-y-2 px-3 py-2.5">
+                  <DemoStep title="Read page" detail="acme.dev/pricing" note="1.2s" />
+                  <DemoStep title="Read page" detail="northwind.io/plans" note="0.9s" />
+                  <DemoStep title="Write file" detail="reports/pricing-dec-10.md" note="new" />
+                </div>
+              </div>
+              <div className="flex gap-2.5">
+                <Bot id="scout" size={22} />
+                <div className="min-w-0 text-[12.5px] leading-relaxed text-ink-2">
+                  <span className="text-ink">Contoso raised Team from $25 to $29.</span> Acme and Northwind didn&apos;t change.
+                  <div className="mt-2 flex w-fit items-center gap-1.5 rounded-md border border-line bg-raised px-2 py-1 font-mono text-[11px] text-ink-2">
+                    <LayoutGrid size={11} className="text-accent-text" /> pricing-dec-10.md
                   </div>
                 </div>
               </div>
-              <div className="mt-auto flex items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 pt-2 text-[12.5px] text-muted">
-                Message Scout…
-                <span className="ml-auto grid size-6 place-items-center rounded-md bg-accent text-on-accent">
-                  <ArrowRight size={12} />
-                </span>
+
+              <div className="mt-auto space-y-2 pt-2">
+                <div className="flex items-center gap-3 rounded-xl border border-warn-line bg-warn-soft px-3 py-2.5">
+                  <span className="size-1.5 shrink-0 rounded-full bg-dot-attention" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12px] font-semibold text-ink">Run code?</div>
+                    <div className="truncate font-mono text-[11px] text-ink-2">python diff_prices.py</div>
+                  </div>
+                  <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
+                  <span className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent">Approve</span>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 text-[12.5px] text-muted">
+                  Message Scout…
+                  <span className="ml-auto grid size-6 place-items-center rounded-md bg-accent text-on-accent">
+                    <ArrowRight size={12} />
+                  </span>
+                </div>
               </div>
             </div>
 
             <div className="hidden flex-col md:flex">
-              <div className="flex h-9 items-center gap-2 border-b border-divider px-3 text-[12px] text-ink-2">
-                <span className="size-1.5 rounded-full bg-dot-working" /> Driving the browser
-                <span className="truncate font-mono text-[11px] text-muted">contoso.com/pricing</span>
-                <span className="ml-auto flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-[11px] text-ink-2">
+              <div className="flex h-11 items-center gap-2 border-b border-divider px-3">
+                <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink-2">
+                  <span className="size-1.5 rounded-full bg-dot-working" /> Live View
+                </span>
+                <span className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-raised px-2 py-1 font-mono text-[11px] text-muted">
+                  <Lock size={10} className="shrink-0" /> <span className="truncate">contoso.com/pricing</span>
+                </span>
+                <span className="flex items-center gap-1 rounded-md border border-line px-2 py-1 text-[11px] text-ink-2">
                   <Hand size={11} /> Take over
                 </span>
               </div>
-              <div className="flex-1 bg-canvas p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[12px] font-semibold">
-                    <span className="size-3 rounded-sm bg-tint-steel/70" /> contoso
-                  </div>
-                  <div className="flex gap-3 text-[10.5px] text-muted">
+
+              <div className="relative flex-1 overflow-hidden bg-canvas px-6 pt-5">
+                <div className="flex items-center justify-between text-[10.5px] text-muted">
+                  <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ink">
+                    <span className="size-3 rounded-[4px] bg-tint-steel/70" /> contoso
+                  </span>
+                  <span className="flex gap-3">
                     <span>Product</span>
-                    <span className="text-ink-2">Pricing</span>
+                    <span className="text-ink">Pricing</span>
                     <span>Docs</span>
-                  </div>
+                  </span>
                 </div>
-                <div className="mt-6 text-center">
-                  <div className="font-display text-[20px] font-semibold tracking-[-0.03em]">Simple pricing</div>
-                  <div className="mt-1 text-[11px] text-muted">Monthly, cancel any time.</div>
+                <div className="mt-7 font-display text-[22px] leading-tight font-semibold tracking-[-0.03em]">Pricing that grows with you</div>
+                <div className="mt-2 flex w-fit rounded-full border border-line p-0.5 text-[10px]">
+                  <span className="rounded-full bg-raised px-2 py-0.5 text-ink">Monthly</span>
+                  <span className="px-2 py-0.5 text-muted">Yearly</span>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-2.5">
+                <div className="mt-6 grid grid-cols-3 gap-3">
                   {PLANS.map((p) => (
-                    <div key={p.name} className={cx("relative rounded-lg border p-3", p.changed ? "border-accent/70 bg-accent/[0.07]" : "border-line bg-panel")}>
-                      {p.changed && <span className="absolute -top-2 right-2 rounded-full bg-accent px-1.5 py-px text-[9.5px] font-semibold text-on-accent">changed</span>}
-                      <div className="text-[11px] text-ink-2">{p.name}</div>
-                      <div className="mt-1 flex items-baseline gap-1.5">
-                        <span className={cx("text-[18px] font-semibold tracking-[-0.02em]", p.changed && "text-accent-text")}>${p.price}</span>
-                        {p.was && <span className="text-[11px] text-muted line-through">${p.was}</span>}
+                    <div key={p.name} className="relative">
+                      {p.changed && (
+                        <>
+                          <span aria-hidden className="pointer-events-none absolute -inset-1.5 rounded-xl border-[1.5px] border-accent" />
+                          {[
+                            "-top-[9px] -left-[9px]",
+                            "-top-[9px] -right-[9px]",
+                            "-bottom-[9px] -left-[9px]",
+                            "-bottom-[9px] -right-[9px]",
+                          ].map((pos) => (
+                            <span key={pos} aria-hidden className={cx("absolute size-[7px] rounded-[2px] border border-accent bg-canvas", pos)} />
+                          ))}
+                          <span className="absolute -top-7 -left-1.5 rounded-md bg-accent px-1.5 py-0.5 font-mono text-[10px] whitespace-nowrap text-on-accent">$25 → $29</span>
+                        </>
+                      )}
+                      <div className="rounded-lg border border-line bg-panel p-3">
+                        <div className="text-[11px] text-ink-2">{p.name}</div>
+                        <div className="mt-1.5 text-[19px] font-semibold tracking-[-0.02em]">${p.price}</div>
+                        <div className="text-[10px] text-muted">per seat / month</div>
+                        <div className={cx("mt-3 rounded-md py-1 text-center text-[10.5px] font-medium", p.changed ? "bg-ink text-canvas" : "border border-line text-ink-2")}>Choose</div>
                       </div>
-                      <ul className="mt-2.5 space-y-1 text-[10.5px] text-muted">
-                        {p.features.map((f) => (
-                          <li key={f} className="flex items-center gap-1">
-                            <Check size={9} className="shrink-0" /> {f}
-                          </li>
-                        ))}
-                      </ul>
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 flex items-center gap-2 rounded-lg border border-dashed border-accent/40 px-3 py-2 text-[11px] text-ink-2">
-                  <Eye size={12} className="text-accent-text" /> Scout is reading the Team plan
+                <div className="pointer-events-none absolute top-[258px] left-[49%] flex items-start">
+                  <MousePointer2 size={18} className="fill-accent text-accent" />
+                  <span className="mt-3.5 -ml-1 flex items-center gap-1 rounded-md bg-accent py-0.5 pr-1.5 pl-1 text-[10.5px] font-medium text-on-accent">
+                    <Bot id="scout" size={14} tile={false} /> Scout
+                  </span>
                 </div>
-                <div className="mt-5">
-                  <div className="mb-2 text-[11px] font-semibold text-ink-2">Compare plans</div>
-                  <div className="overflow-hidden rounded-lg border border-line text-[10.5px]">
-                    {COMPARE.map(([feature, ...cells], i) => (
-                      <div key={feature} className={cx("grid grid-cols-[1.4fr_1fr_1fr_1fr] items-center px-3 py-1.5", i > 0 && "border-t border-divider", i === 0 && "bg-panel text-muted")}>
-                        <span className={i === 0 ? "" : "text-ink-2"}>{feature}</span>
-                        {cells.map((c, j) => (
-                          <span key={j} className={cx("text-center", j === 1 && i > 0 && "text-accent-text", c === "—" && "text-muted")}>
-                            {c === "yes" ? <Check size={10} className="inline" /> : c}
-                          </span>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
+                <div className="mt-8 space-y-2.5 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]">
+                  <div className="h-2 w-1/3 rounded bg-line" />
+                  <div className="h-2 w-2/3 rounded bg-line" />
+                  <div className="h-2 w-1/2 rounded bg-line" />
                 </div>
+              </div>
+
+              <div className="flex items-center gap-3 border-t border-divider px-3 py-2 text-[11px] text-muted">
+                <span>Reading the Team plan</span>
+                <span className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+                  <span className="block h-full w-2/3 rounded-full bg-accent" />
+                </span>
+                <span className="font-mono">4 / 6</span>
               </div>
             </div>
           </div>
@@ -301,18 +324,10 @@ function ProductWindow() {
   )
 }
 
-const COMPARE: string[][] = [
-  ["", "Starter", "Team", "Scale"],
-  ["Seats", "1", "5", "Unlimited"],
-  ["SSO", "—", "yes", "yes"],
-  ["Audit log", "—", "—", "yes"],
-  ["Support", "Email", "Chat", "Priority"],
-]
-
 const PLANS = [
-  { name: "Starter", price: 9, features: ["1 seat", "Email support"] },
-  { name: "Team", price: 29, was: 25, changed: true, features: ["5 seats", "SSO"] },
-  { name: "Scale", price: 99, features: ["Unlimited", "Audit log"] },
+  { name: "Starter", price: 9 },
+  { name: "Team", price: 29, changed: true },
+  { name: "Scale", price: 99 },
 ]
 
 function DemoStep({ title, detail, note }: { title: string; detail: string; note: string }) {
