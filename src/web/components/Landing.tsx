@@ -628,12 +628,34 @@ function HowItWorks() {
 }
 
 const FAQ = [
-  { q: "Is it really open source?", a: "Yes, MIT licensed. You deploy it to your own Cloudflare account and own all of it." },
-  { q: "Which models does it use?", a: "Any model behind Cloudflare AI Gateway or Workers AI, with a fallback model if the first one fails. A cheaper background model screens routines and webhooks." },
-  { q: "Can a bot see my passwords?", a: "No. Sign-ins happen in a Live View of the browser that you control. The bot only gets the page after you hand it back." },
-  { q: "What stops a bot from going rogue?", a: "Per-action rules, Approval Cards, a step limit per turn and a loop guard. Background runs can never do anything set to ask first." },
-  { q: "Do skills run code on my account?", a: "No. Skills are read-only instructions pinned to an exact commit. Kestrel never executes skill scripts." },
-  { q: "Do I need the local bridge?", a: "No. It is optional. Without it, every turn runs on the cloud model." },
+  {
+    q: "What exactly is Kestrel?",
+    a: "A workbench for AI bots that do real jobs: research, reports, support triage. Each bot gets its own browser, its own files in /workspace and its own rules. You watch every step in a live stream, step in when it needs you, and track all of them on one Mission Board.",
+  },
+  {
+    q: "Is it really open source? What does it cost?",
+    a: "Yes, MIT licensed. You deploy it to your own Cloudflare account, so your bots, chats and files stay there. Kestrel itself is free; you pay Cloudflare only for what your bots use (Workers, Durable Objects, Workers AI and Browser Run), and the live demo costs nothing to host.",
+  },
+  {
+    q: "Which AI models does it use?",
+    a: "Any model on Workers AI or behind AI Gateway. You pick a main model for chat, a cheaper background model for routines and webhooks, and a fallback that takes over if the main one fails. With the local bridge, heavy work can go to the Claude Code, Codex or Gemini CLI you already pay for.",
+  },
+  {
+    q: "Can a bot see my passwords?",
+    a: "No. When a site asks you to sign in, the bot pauses and hands you the browser through Live View. You type the password yourself and press I'm done; the bot carries on from the signed-in page, and the password never reaches the model.",
+  },
+  {
+    q: "What stops a bot from doing something I didn't want?",
+    a: "You set a rule for each kind of action: allow, ask first or block. Ask first pauses the bot on an Approval Card until you say yes. Every turn also has a step limit, a loop guard stops repeated tool calls, and scheduled runs can never do anything that is set to ask first.",
+  },
+  {
+    q: "Do skills run code on my account?",
+    a: "No. A skill is a set of read-only instructions pinned to an exact commit, so it can't change under you. You can add one from a GitHub URL, an npx skills add line or a site's agent-skills index, and Kestrel never runs the scripts that come with it.",
+  },
+  {
+    q: "Do I need the local bridge?",
+    a: "No, it's optional. Without it, every turn runs on the cloud model. With it, a small Node process on your machine (Windows, macOS or Linux) connects out to your Worker and runs the CLI you choose in a throwaway folder, streaming its output back into the chat.",
+  },
 ]
 
 function Faq() {
@@ -652,72 +674,125 @@ function Faq() {
         <Bot id="kestrel" size={112} tile={false} className="mt-10 hidden lg:flex" />
       </div>
       <div className="space-y-2">
-        {FAQ.map((item, i) => (
-          <div key={item.q} className="rounded-2xl border border-line bg-panel">
-            <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium" aria-expanded={open === i}>
-              {item.q}
-              <Plus size={16} className={cx("shrink-0 text-muted transition-transform duration-200", open === i && "rotate-45 text-ink")} />
-            </button>
-            {open === i && <p className="-mt-1 px-5 pb-4 text-[14px] leading-relaxed text-ink-2">{item.a}</p>}
-          </div>
-        ))}
+        {FAQ.map((item, i) => {
+          const isOpen = open === i
+          return (
+            <div
+              key={item.q}
+              className={cx(
+                "rounded-2xl border bg-panel transition-colors duration-300",
+                isOpen ? "border-line-focus bg-raised" : "border-line hover:border-line-focus",
+              )}
+            >
+              <h3>
+                <button
+                  id={`faq-q-${i}`}
+                  aria-controls={`faq-a-${i}`}
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="flex w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-[15px] font-medium"
+                >
+                  {item.q}
+                  <span
+                    className={cx(
+                      "flex size-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+                      isOpen ? "rotate-45 border-accent bg-accent text-on-accent" : "border-line text-muted",
+                    )}
+                  >
+                    <Plus size={15} />
+                  </span>
+                </button>
+              </h3>
+              {/* Rows 0fr→1fr animates to the answer's natural height. */}
+              <div
+                id={`faq-a-${i}`}
+                role="region"
+                aria-labelledby={`faq-q-${i}`}
+                className={cx(
+                  "grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+                  isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+                )}
+              >
+                <div className="overflow-hidden" inert={!isOpen}>
+                  <p
+                    className={cx(
+                      "px-5 pb-5 text-[14px] leading-relaxed text-ink-2 transition-[opacity,transform] duration-300 motion-reduce:transition-none",
+                      isOpen ? "translate-y-0 opacity-100 delay-75" : "-translate-y-1 opacity-0",
+                    )}
+                  >
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
 }
 
-/** The closing call to action and the footer, on a blue band with the aqueduct. */
+/**
+ * The closing call to action and the footer: one blue band with the whole
+ * aqueduct as its backdrop. The picture's empty sky on the right holds the
+ * text, so there is no dark strip under it.
+ */
 function Footer() {
   const art = useImageAvailable(FOOTER_ART.src) === true
   return (
-    <footer>
-      <section className="relative overflow-hidden bg-brand text-white">
-        <DitherEdge to="top" className="absolute top-0 left-0 z-10 h-14" />
-        {art && (
-          <Engraving
-            {...FOOTER_ART}
-            className="pointer-events-none absolute bottom-0 left-0 hidden h-full w-auto max-w-none [mask-image:linear-gradient(to_right,black_50%,transparent_95%)] lg:block"
-          />
+    <footer className="relative isolate overflow-hidden bg-brand text-white">
+      <DitherEdge to="top" className="absolute top-0 left-0 z-10 h-14" />
+      {art && (
+        <Engraving
+          {...FOOTER_ART}
+          className="pointer-events-none absolute inset-0 hidden size-full object-cover object-left-bottom lg:block"
+        />
+      )}
+      <div
+        className={cx(
+          "relative px-6 pt-32 pb-10",
+          art ? "lg:flex lg:min-h-[56.25vw] lg:flex-col lg:justify-between lg:pr-[6vw] lg:pl-[59vw]" : "mx-auto max-w-[1120px]",
         )}
-        <div className={cx("relative mx-auto max-w-[1120px] px-6 pt-32 pb-24", art ? "lg:grid lg:min-h-[560px] lg:grid-cols-2 lg:items-center" : "text-center")}>
-          <div className={cx(art ? "text-center lg:col-start-2 lg:text-left" : "mx-auto max-w-[640px]")}>
-            <h2 className={cx("mx-auto max-w-[14ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[60px]", art && "lg:mx-0")}>
-              hire your first bot in a minute
-            </h2>
-            <p className={cx("mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed text-white/80", art && "lg:mx-0")}>
-              Old plumbing, new work: one Worker and two Durable Objects on your own Cloudflare account.
-            </p>
-            <div className={cx("mt-8 flex flex-wrap justify-center gap-3", art && "lg:justify-start")}>
-              <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
-                Try live demo <ArrowRight size={16} />
-              </a>
-              <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
-                <KeyRound size={16} /> Self-host guide
-              </a>
-            </div>
-          </div>
-        </div>
-        {art && <Engraving {...FOOTER_ART} className="pointer-events-none block h-[220px] w-full object-cover object-left-bottom sm:h-[300px] lg:hidden" />}
-      </section>
-      <div className="bg-canvas">
-        <div className="mx-auto grid max-w-[1120px] gap-10 px-6 pt-14 pb-10 text-[13px] sm:grid-cols-[1.6fr_1fr_1fr]">
-          <div>
-            <Wordmark className="text-ink" />
-            <p className="mt-3 max-w-[32ch] text-ink-2">A team of AI bots you can watch work, on your own Cloudflare account.</p>
-          </div>
-          <FooterCol title="product" links={[["Live demo", "/demo", true], ["How it works", "#how"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
-          <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", `${REPO_URL}#run-it`], ["Report an issue", `${REPO_URL}/issues`]]} />
-        </div>
-        <div className="mx-auto flex max-w-[1120px] flex-wrap justify-between gap-3 border-t border-divider px-6 py-5 font-mono text-[11px] text-muted">
-          <span>MIT licensed. Bots, chats and numbers in the previews are sample data.</span>
-          <span>
-            Architecture inspired by{" "}
-            <a className="underline underline-offset-2 hover:text-ink" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
-              fayazara/coworkers
+      >
+        <div className={cx("text-center", art && "lg:text-left")}>
+          <h2 className={cx("mx-auto max-w-[14ch] font-display text-[44px] leading-[1] font-semibold tracking-[-0.05em] sm:text-[60px]", art && "lg:mx-0")}>
+            hire your first bot in a minute
+          </h2>
+          <p className={cx("mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed text-white/80", art && "lg:mx-0")}>
+            Old plumbing, new work: one Worker and two Durable Objects on your own Cloudflare account.
+          </p>
+          <div className={cx("mt-8 flex flex-wrap justify-center gap-3", art && "lg:justify-start")}>
+            <a {...linkProps("/demo")} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-brand transition-colors duration-150 hover:bg-brand-ink">
+              Try live demo <ArrowRight size={16} />
             </a>
-          </span>
+            <a href={`${REPO_URL}#run-it`} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-white/10">
+              <KeyRound size={16} /> Self-host guide
+            </a>
+          </div>
+        </div>
+
+        <div className="mt-20 text-[13px]">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <div className="col-span-2 sm:col-span-1">
+              <Wordmark className="text-white" />
+              <p className="mt-3 max-w-[30ch] text-white/75">A team of AI bots you can watch work, on your own Cloudflare account.</p>
+            </div>
+            <FooterCol title="product" links={[["Live demo", "/demo", true], ["How it works", "#how"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
+            <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", `${REPO_URL}#run-it`], ["Report an issue", `${REPO_URL}/issues`]]} />
+          </div>
+          <div className="mt-10 flex flex-col gap-1.5 border-t border-white/20 pt-5 font-mono text-[11px] text-white/65">
+            <span>MIT licensed. Bots, chats and numbers in the previews are sample data.</span>
+            <span>
+              Architecture inspired by{" "}
+              <a className="underline underline-offset-2 hover:text-white" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
+                fayazara/coworkers
+              </a>
+            </span>
+          </div>
         </div>
       </div>
+      {/* Phones: the aqueduct fills the width (it covers the left 57% of the picture; the rest is sky). */}
+      {art && <Engraving {...FOOTER_ART} className="pointer-events-none relative -z-10 -mt-16 block w-[174%] max-w-none lg:hidden" />}
     </footer>
   )
 }
@@ -725,16 +800,16 @@ function Footer() {
 function FooterCol({ title, links }: { title: string; links: [string, string, boolean?][] }) {
   return (
     <div>
-      <div className="font-mono text-[11px] text-muted">{title}</div>
+      <div className="font-mono text-[11px] text-white/60">{title}</div>
       <ul className="mt-3 space-y-2">
         {links.map(([label, href, internal]) => (
           <li key={label}>
             {internal ? (
-              <a {...linkProps(href)} className="text-ink-2 hover:text-ink">
+              <a {...linkProps(href)} className="text-white/85 transition-colors hover:text-white">
                 {label}
               </a>
             ) : (
-              <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="text-ink-2 hover:text-ink">
+              <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="text-white/85 transition-colors hover:text-white">
                 {label}
               </a>
             )}
