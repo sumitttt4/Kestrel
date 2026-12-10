@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, Check, ChevronDown, Eye, GitBranch as Github, Globe, Hand, Hammer, Inbox, KeyRound, LayoutGrid, Lock, Search, Terminal } from "lucide-react"
+import { ArrowRight, Check, ChevronDown, Cloud, Eye, FileText, GitBranch as Github, Globe, Hand, KeyRound, Laptop, LayoutGrid, Lock, MessageSquare, Terminal, UserPlus } from "lucide-react"
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
@@ -279,58 +279,157 @@ function SectionHead({ kicker, title, children }: { kicker: string; title: strin
 }
 
 function Jobs() {
-  const jobs = [
-    { name: "Researcher", icon: Search, tint: "bg-tint-sky/12 text-tint-sky", job: "Reads the web, saves sources to its workspace, writes the brief." },
-    { name: "Watcher", icon: Eye, tint: "bg-tint-azure/12 text-tint-azure", job: "Checks a page every hour and only wakes when something changed." },
-    { name: "Inbox runner", icon: Inbox, tint: "bg-tint-teal/12 text-tint-teal", job: "Gets webhooks from your tools and acts on the ones that matter." },
-    { name: "Builder", icon: Hammer, tint: "bg-tint-sage/12 text-tint-sage", job: "Writes and runs code in a sandbox. Every file shows up as an artifact." },
-  ]
   return (
     <section className="border-t border-divider">
       <div className="mx-auto max-w-[1120px] px-6 py-24">
-        <SectionHead kicker="Teammates" title="give each bot a job">
-          A bot is a name, a job description and a set of rules. It keeps its own files, memory, schedule and browser
-          session, so it gets better at the one thing you hired it for.
-        </SectionHead>
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <SectionHead kicker="Teammates" title="give each bot a job" />
+          <p className="max-w-[44ch] text-[15px] leading-relaxed text-ink-2 md:text-right">
+            A bot is a name, a job and a set of rules. It keeps its own files, memory, schedule and browser, so it gets
+            better at the one thing you hired it for.
+          </p>
+        </div>
         <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {jobs.map(({ icon: Icon, ...j }) => (
-            <div key={j.name} className="rounded-xl border border-line bg-panel p-5 transition-colors duration-150 hover:border-line-strong">
-              <div className={cx("mb-4 flex size-9 items-center justify-center rounded-lg", j.tint)}>
-                <Icon size={16} />
+          <JobCard id="scout" name="Researcher" job="Reads the web, saves sources, writes the brief.">
+            {["acme.dev/pricing", "northwind.io/plans", "contoso.com/pricing"].map((u, i) => (
+              <div key={u} className="flex items-center gap-2">
+                <span className={cx("size-1.5 rounded-full", ["bg-tint-sky", "bg-tint-teal", "bg-tint-azure"][i])} />
+                <span className="truncate font-mono text-[11px] text-ink-2">{u}</span>
               </div>
-              <div className="text-[15px] font-semibold tracking-[-0.01em]">{j.name}</div>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">{j.job}</p>
+            ))}
+            <div className="flex items-center gap-1.5 pt-1 text-[11px] text-accent-text">
+              <FileText size={11} /> brief.md written
             </div>
-          ))}
+          </JobCard>
+          <JobCard id="watcher" name="Watcher" job="Checks a page every hour, wakes only on a change.">
+            <div className="flex h-10 items-end gap-[3px]">
+              {Array.from({ length: 22 }, (_, i) => (
+                <span key={i} className={cx("flex-1 rounded-sm", i === 17 ? "h-full bg-accent" : "h-2 bg-line")} />
+              ))}
+            </div>
+            <div className="flex justify-between text-[11px]">
+              <span className="text-muted">22 checks</span>
+              <span className="text-accent-text">1 change</span>
+            </div>
+          </JobCard>
+          <JobCard id="triage" name="Inbox runner" job="Gets webhooks from your tools, acts on the ones that matter.">
+            {[
+              ["issue.labeled", "ignore"],
+              ["deploy.failed", "wake"],
+              ["star.created", "ignore"],
+            ].map(([e, v]) => (
+              <div key={e} className="flex items-center justify-between gap-2">
+                <span className="truncate font-mono text-[11px] text-ink-2">{e}</span>
+                <span className={cx("rounded px-1.5 py-px text-[10px] font-semibold uppercase", v === "wake" ? "bg-accent text-on-accent" : "bg-hover text-muted")}>{v}</span>
+              </div>
+            ))}
+          </JobCard>
+          <JobCard id="builder" name="Builder" job="Writes and runs code in a sandbox. Every file is an artifact.">
+            {["src/", "  diff_prices.py", "  report.md", "tests/"].map((f) => (
+              <div key={f} className="font-mono text-[11px] whitespace-pre text-ink-2">
+                {f}
+              </div>
+            ))}
+            <div className="flex items-center gap-1.5 pt-1 text-[11px] text-dot-working">
+              <Check size={11} /> 3 tests passed
+            </div>
+          </JobCard>
         </div>
       </div>
     </section>
   )
 }
 
+function JobCard({ id, name, job, children }: { id: string; name: string; job: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col rounded-2xl border border-line bg-panel p-2 transition-colors duration-150 hover:border-line-strong">
+      <div className="flex h-[136px] flex-col justify-center space-y-2 rounded-xl border border-divider bg-canvas p-3.5">{children}</div>
+      <div className="flex items-start gap-3 px-3 pt-4 pb-3">
+        <BotAvatar id={id} size={30} />
+        <div>
+          <div className="text-[15px] font-semibold tracking-[-0.01em]">{name}</div>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{job}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const RULES: { action: string; rule: "allow" | "ask" | "block" }[] = [
+  { action: "Read web pages", rule: "allow" },
+  { action: "Write files in /workspace", rule: "allow" },
+  { action: "Run code", rule: "ask" },
+  { action: "Submit forms in the browser", rule: "ask" },
+  { action: "Delete files", rule: "block" },
+]
+
 function Safety() {
   const items = [
-    { icon: Lock, title: "Allow, ask first, or block", body: "Set a rule for each kind of action: files, code, web, browser, local CLI. Ask first pauses on an Approval Card." },
-    { icon: Hand, title: "You sign in, not the bot", body: "When a site needs a login, the bot stops and hands you the live browser. Your password never reaches the model." },
-    { icon: LayoutGrid, title: "One board for everything", body: "The Mission Board shows what every bot is doing, what is queued and what is waiting for you." },
-    { icon: Globe, title: "Loops get caught", body: "A loop guard stops a bot that repeats the same step or bounces between two, and every turn has a step limit." },
+    { icon: Lock, title: "Allow, ask first, or block", body: "A rule for each kind of action. Ask first pauses on an Approval Card." },
+    { icon: Hand, title: "You sign in, not the bot", body: "Logins happen in the live browser you control. Your password never reaches the model." },
+    { icon: LayoutGrid, title: "One board for everything", body: "The Mission Board shows what every bot is doing and what waits for you." },
+    { icon: Globe, title: "Loops get caught", body: "A loop guard stops repeated steps, and every turn has a step limit." },
   ]
   return (
     <section className="border-t border-divider bg-panel">
-      <div className="mx-auto max-w-[1120px] px-6 py-24">
-        <SectionHead kicker="Control" title="autonomy with a hand on the brake" />
-        <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2">
-          {items.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="flex gap-4">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-accent/25 bg-accent/10 text-accent-text">
-                <Icon size={16} />
+      <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-6 py-24 lg:grid-cols-[1fr_1.05fr]">
+        <div>
+          <SectionHead kicker="Control" title="autonomy with a hand on the brake" />
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            {items.map(({ icon: Icon, title, body }) => (
+              <div key={title}>
+                <Icon size={16} className="text-accent-text" />
+                <div className="mt-2.5 text-[14.5px] font-semibold tracking-[-0.01em]">{title}</div>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{body}</p>
               </div>
-              <div>
-                <div className="text-[15px] font-semibold tracking-[-0.01em]">{title}</div>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-ink-2">{body}</p>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="overflow-hidden rounded-2xl border border-line bg-canvas shadow-[0_40px_120px_-70px_var(--color-accent)]">
+            <div className="flex items-center justify-between border-b border-divider px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <BotAvatar id="scout" size={22} />
+                <span className="text-[13px] font-medium">Scout · Permissions</span>
               </div>
+              <span className="font-mono text-[11px] text-muted">5 rules</span>
             </div>
-          ))}
+            <div className="divide-y divide-divider">
+              {RULES.map((r) => (
+                <div key={r.action} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="text-[13px] text-ink">{r.action}</span>
+                  <div className="flex rounded-lg border border-line bg-panel p-0.5 text-[11px] font-medium">
+                    {(["allow", "ask", "block"] as const).map((o) => (
+                      <span
+                        key={o}
+                        className={cx(
+                          "rounded-md px-2 py-0.5",
+                          r.rule !== o && "text-muted",
+                          r.rule === o && o === "allow" && "bg-hover text-ink",
+                          r.rule === o && o === "ask" && "bg-accent text-on-accent",
+                          r.rule === o && o === "block" && "bg-danger-soft text-danger",
+                        )}
+                      >
+                        {o === "ask" ? "ask first" : o}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative -mt-4 ml-auto w-[88%] rounded-xl border border-warn-line bg-raised p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)] sm:w-[78%]">
+            <div className="flex items-center gap-2 text-[12px] font-semibold">
+              <span className="size-1.5 rounded-full bg-dot-attention" /> Scout wants to run code
+            </div>
+            <div className="mt-1.5 font-mono text-[11.5px] text-ink-2">python diff_prices.py --since 7d</div>
+            <div className="mt-3 flex gap-2">
+              <span className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent">Approve</span>
+              <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
+              <span className="ml-auto self-center text-[11px] text-muted">rule: ask first</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -340,47 +439,97 @@ function Safety() {
 function BringYourAI() {
   return (
     <section className="border-t border-divider">
-      <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-6 py-24 lg:grid-cols-2">
-        <SectionHead kicker="Local bridge" title="bring the ai you already pay for">
-          Run the bridge on your laptop and heavy work goes to the claude, codex or gemini CLI you are already signed in
-          to. It runs in a throwaway folder and streams back live. When your laptop is asleep, the cloud model takes over.
-        </SectionHead>
-        <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] text-ink-2">
-          <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[11.5px] text-muted">
-            <Terminal size={13} /> your machine
+      <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-6 py-24 lg:grid-cols-2">
+        <div>
+          <SectionHead kicker="Local bridge" title="bring the ai you already pay for">
+            Run the bridge on your laptop and heavy work goes to the CLI you are already signed in to. It runs in a
+            throwaway folder and streams back live. When your laptop sleeps, the cloud model takes over.
+          </SectionHead>
+          <div className="mt-7 flex flex-wrap gap-2">
+            {["claude", "codex", "gemini"].map((c) => (
+              <span key={c} className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1 font-mono text-[12px] text-ink-2">
+                <Terminal size={12} className="text-accent-text" /> {c}
+              </span>
+            ))}
           </div>
-          <pre className="overflow-x-auto px-4 py-4">
-            <span className="text-accent">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
-            <span className="text-muted">found </span>claude, codex{"\n"}
-            <span className="text-muted">connected </span>to kestrel as you{"\n"}
-            <span className="text-dot-working">ready </span>waiting for work
-          </pre>
+        </div>
+
+        <div className="space-y-3">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <FlowNode icon={Laptop} title="Your laptop" sub="claude · codex · gemini" />
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] tracking-[0.06em] text-muted uppercase">outbound</span>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <span key={i} className="size-1 rounded-full bg-accent" style={{ opacity: 0.35 + i * 0.13 }} />
+                ))}
+              </div>
+              <span className="font-mono text-[10px] text-muted">wss</span>
+            </div>
+            <FlowNode icon={Cloud} title="Kestrel" sub="your Cloudflare account" accent />
+          </div>
+          <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] text-ink-2">
+            <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[11.5px] text-muted">
+              <Terminal size={13} /> your machine
+            </div>
+            <pre className="overflow-x-auto px-4 py-4">
+              <span className="text-accent">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
+              <span className="text-muted">found </span>claude, codex{"\n"}
+              <span className="text-muted">connected </span>to kestrel as you{"\n"}
+              <span className="text-dot-working">ready </span>waiting for work
+            </pre>
+          </div>
+          <div className="flex items-center gap-2 px-1 text-[12px] text-muted">
+            <span className="size-1.5 rounded-full bg-dot-scheduled" /> Laptop asleep? The cloud model answers instead.
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
+function FlowNode({ icon: Icon, title, sub, accent }: { icon: typeof Cloud; title: string; sub: string; accent?: boolean }) {
+  return (
+    <div className={cx("rounded-xl border p-3.5", accent ? "border-accent/50 bg-accent/[0.08]" : "border-line bg-panel")}>
+      <Icon size={16} className={accent ? "text-accent-text" : "text-ink-2"} />
+      <div className="mt-2 text-[13.5px] font-semibold">{title}</div>
+      <div className="mt-0.5 truncate text-[11.5px] text-muted">{sub}</div>
+    </div>
+  )
+}
+
 function HowItWorks() {
   const steps = [
-    { title: "Deploy to your account", body: "One Worker, two Durable Objects. Your data stays in your Cloudflare account." },
-    { title: "Hire a bot", body: "Name it, give it a job, and set what it may do on its own." },
-    { title: "Give it work", body: "Chat with it, put it on a schedule, or point a webhook at it." },
-    { title: "Watch and steer", body: "Follow each step, approve the risky ones, and take over the browser when needed." },
+    { icon: Cloud, title: "Deploy to your account", body: "One Worker, two Durable Objects. Your data stays in your Cloudflare account." },
+    { icon: UserPlus, title: "Hire a bot", body: "Name it, give it a job, and set what it may do on its own." },
+    { icon: MessageSquare, title: "Give it work", body: "Chat with it, put it on a schedule, or point a webhook at it." },
+    { icon: Eye, title: "Watch and steer", body: "Follow each step, approve the risky ones, take over the browser when needed." },
   ]
   return (
     <section id="how" className="border-t border-divider bg-panel">
       <div className="mx-auto max-w-[1120px] px-6 py-24">
-        <SectionHead kicker="How it works" title="four steps, no glue code" />
-        <ol className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={s.title} className="rounded-xl border border-line bg-canvas p-5">
-              <div className="font-mono text-[12px] font-medium text-accent-text">0{i + 1}</div>
-              <div className="mt-3 text-[15px] font-semibold tracking-[-0.01em]">{s.title}</div>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
+        <div className="text-center">
+          <div className="text-[12px] font-semibold tracking-[0.06em] text-accent-text uppercase">How it works</div>
+          <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">four steps, no glue code</h2>
+        </div>
+        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          <div aria-hidden className="absolute top-5 right-[12.5%] left-[12.5%] hidden h-px bg-[linear-gradient(to_right,var(--color-accent)_50%,transparent_50%)] bg-[length:8px_1px] opacity-60 lg:block" />
+          {steps.map(({ icon: Icon, ...s }, i) => (
+            <li key={s.title} className="relative text-center">
+              <div className={cx("mx-auto grid size-10 place-items-center rounded-full border", i === 0 ? "border-accent bg-accent text-on-accent" : "border-accent/40 bg-canvas text-accent-text")}>
+                <Icon size={16} />
+              </div>
+              <div className="mt-2 font-mono text-[11px] text-muted">step 0{i + 1}</div>
+              <div className="mt-2 text-[15px] font-semibold tracking-[-0.01em]">{s.title}</div>
+              <p className="mx-auto mt-1.5 max-w-[28ch] text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
             </li>
           ))}
         </ol>
+        <div className="mt-14 flex justify-center">
+          <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-[14px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
+            Try it in the live demo <ArrowRight size={15} />
+          </a>
+        </div>
       </div>
     </section>
   )
