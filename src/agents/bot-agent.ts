@@ -42,6 +42,11 @@ import type {
   Routine,
 } from "@/shared/protocol"
 import { ALWAYS_ALLOWED, TAKEOVER_TOOL, TOOL_CLASS, blockReason, decide } from "@/shared/tools"
+import { liveViewFresh, transition } from "@/shared/takeover"
+import type { TakeoverEvent } from "@/shared/takeover"
+import { createChromium, createDriveTools, createQuickReadTools } from "./browser-tools"
+import type { BrowserHost, QuickEngine } from "./browser-tools"
+import type { BrowserRuntime } from "@cloudflare/think/tools/browser"
 import { LoopGuard, clampSteps } from "./guards"
 import { WORKSPACE_ROOT, fileStamp, taskLine, workspacePath } from "./text"
 import { encodeHookToken, hookPath, newSecret } from "./hooks"
@@ -318,6 +323,16 @@ export class BotAgent extends Think<Env, BotState> {
     const pending = this.pendingApproval()
     if (pending) {
       const login = pending.toolName === TAKEOVER_TOOL
+      if (login) {
+        const input = (pending.input ?? {}) as { instructions?: string; url?: string }
+        this.emit({
+          type: "login_needed",
+          instructions: input.instructions ?? "Sign in so I can continue.",
+          toolCallId: pending.toolCallId,
+          pageUrl: input.url,
+        })
+        void this.refreshLiveView()
+      }
       await this.setStatus(login ? "needs_login" : "needs_approval", {
         column: "needs_attention",
         detail: login ? "Waiting for you to sign in" : `Waiting for approval: ${pending.toolName.replace(/_/g, " ")}`,
@@ -344,14 +359,14 @@ export class BotAgent extends Think<Env, BotState> {
   }
 
   /** The newest tool part still waiting for a person, if any. */
-  protected pendingApproval(): { toolName: string; toolCallId: string } | null {
+  protected pendingApproval(): { toolName: string; toolCallId: string; input: unknown } | null {
     const last = [...this.messages].reverse().find((m) => m.role === "assistant")
     if (!last) return null
     for (const part of [...last.parts].reverse()) {
-      const p = part as { type: string; state?: string; toolCallId?: string; toolName?: string }
+      const p = part as { type: string; state?: string; toolCallId?: string; toolName?: string; input?: unknown }
       if (p.state !== "approval-requested") continue
       const toolName = p.type === "dynamic-tool" ? p.toolName ?? "" : p.type.replace(/^tool-/, "")
-      return { toolName, toolCallId: p.toolCallId ?? "" }
+      return { toolName, toolCallId: p.toolCallId ?? "", input: p.input }
     }
     return null
   }
@@ -400,8 +415,17 @@ export class BotAgent extends Think<Env, BotState> {
     return tools
   }
 
-  /** Hook for browser (M3) and bridge (M6) tools. */
+  /** Browser tools, plus the bridge tool (M6). */
   protected extraTools(): ToolSet {
+    return {
+      ...createQuickReadTools(this.browserHost),
+      ...createDriveTools(this.browserHost, () => this.chromium),
+      ...this.bridgeTools(),
+    }
+  }
+
+  /** Hook for the local CLI tool (milestone 6). */
+  protected bridgeTools(): ToolSet {
     return {}
   }
 
@@ -715,6 +739,97 @@ export class BotAgent extends Think<Env, BotState> {
       metadata: { origin: payload.origin, at: Date.now() } satisfies TurnMeta,
     }
     await this.saveMessages([message])
+  }
+
+  // ── Browser and human takeover ────────────────────────────────────────
+
+  #chromium?: BrowserRuntime
+
+  /** One persistent Chromium session per bot, created on first use. */
+  protected get chromium(): BrowserRuntime {
+    this.#chromium ??= createChromium({ ctx: this.ctx, browser: this.env.BROWSER, loader: this.env.LOADER })
+    return this.#chromium
+  }
+
+  protected get browserHost(): BrowserHost {
+    const engine: QuickEngine = (this.env.QUICK_ACTION_ENGINE as string) === "chromium" ? "chromium" : "kitesurf"
+    return {
+      ctx: this.ctx,
+      browser: this.env.BROWSER,
+      loader: this.env.LOADER,
+      engine,
+      save: (relative, content) => this.saveFile(relative, content),
+      emit: (event) => this.emit(event),
+    }
+  }
+
+  /** Feed the takeover state machine and broadcast the new phase. */
+  protected emit(event: TakeoverEvent) {
+    const next = transition(this.state.browser, event)
+    if (next !== this.state.browser) this.setState({ ...this.state, browser: next })
+  }
+
+  /** Write a file under /workspace and list it as an artifact. */
+  protected async saveFile(relative: string, content: string) {
+    const path = workspacePath(relative)
+    if (!path) throw new Error(`${relative} is outside /workspace`)
+    await this.workspace.fs.mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true })
+    await this.workspace.fs.writeFile(path, content)
+    this.recordArtifact({ path, change: "created", at: Date.now() })
+    return path
+  }
+
+  /** Fetch fresh Live View URLs for the bot's session (valid ~5 minutes). */
+  protected async refreshLiveView() {
+    try {
+      const view = await this.chromium.connector.liveView({ mode: "tab" })
+      const pages = (view?.targets ?? []).filter((t) => t.type === undefined || t.type === "page")
+      const real = pages.filter((t) => t.pageUrl && t.pageUrl !== "about:blank")
+      const target = real[real.length - 1] ?? pages[0]
+      if (!target) return null
+      this.emit({ type: "live_view", url: target.url, pageUrl: target.pageUrl, title: target.title, at: Date.now() })
+      return target.url
+    } catch (err) {
+      console.warn("Live View unavailable", String(err))
+      return null
+    }
+  }
+
+  /** The LiveCanvas asks for a Live View URL (fresh one when stale). */
+  @callable()
+  async getLiveView() {
+    if (liveViewFresh(this.state.browser)) return this.state.browser.liveViewUrl ?? null
+    return this.refreshLiveView()
+  }
+
+  /** The user opened Live View to sign in. */
+  @callable()
+  async beginTakeover() {
+    const url = await this.getLiveView()
+    this.emit({ type: "user_took_control" })
+    return url
+  }
+
+  /**
+   * The user pressed "I'm done". The client also approves the paused
+   * request_login call, which resumes the turn.
+   */
+  @callable()
+  async finishTakeover() {
+    this.emit({ type: "user_done" })
+  }
+
+  /** The user cancelled the hand-off. The client rejects the paused call. */
+  @callable()
+  async cancelTakeover() {
+    this.emit({ type: "user_cancelled" })
+  }
+
+  /** Close the Chromium session (sign-ins in it are lost). */
+  @callable()
+  async closeBrowser() {
+    await this.chromium.connector.closeSession().catch(() => undefined)
+    this.emit({ type: "session_closed" })
   }
 
   // ── Debug helpers used by tests and the UI ────────────────────────────

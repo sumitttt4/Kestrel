@@ -27,7 +27,6 @@ export const TOOL_CLASS: Record<string, ActionClass> = {
   web_links: "web_read",
   // Chromium session
   browser_execute: "browser_drive",
-  browser_open: "browser_drive",
   // Local CLI bridge
   local_cli: "local_cli",
   // Memory
@@ -96,7 +95,6 @@ const TITLES: Record<string, string> = {
   web_extract: "Extract data from a page",
   web_links: "List links on a page",
   browser_execute: "Drive the browser",
-  browser_open: "Open a page in the browser",
   local_cli: "Send work to your local CLI",
   remember: "Remember a fact",
   set_task: "Update current task",
@@ -120,7 +118,6 @@ const FIELDS: Record<string, [key: string, label: string][]> = {
   web_read: [["url", "Page"]],
   web_extract: [["url", "Page"], ["prompt", "Looking for"]],
   web_links: [["url", "Page"]],
-  browser_open: [["url", "Page"]],
   browser_execute: [["description", "Step"], ["code", "Script"]],
   local_cli: [["cli", "CLI"], ["task", "Task"]],
   remember: [["fact", "Fact"]],
