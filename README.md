@@ -104,6 +104,7 @@ Plain variables are set in `cloudflare.config.ts`:
 Secrets:
 
 - `BRIDGE_SECRET`: the shared secret for the local bridge.
+- `GITHUB_TOKEN` (optional): a read-only token used only for `api.github.com` and `raw.githubusercontent.com` when inspecting skills. It lifts GitHub's 60-requests-per-hour anonymous limit, which shared egress IPs hit quickly. Without it, skill installs still work but may be rate-limited.
 
 ## Local CLI bridge
 

@@ -210,7 +210,7 @@ function TreeNode({ node, depth, selected, onSelect }: { node: FileNode; depth: 
   if (node.kind === "dir") {
     return (
       <div>
-        <button style={pad} onClick={() => setOpen(!open)} className="flex w-full items-center gap-1 py-[3px] pr-2 text-left text-[12.5px] text-ink-2 hover:bg-hover">
+        <button style={pad} title={node.path} onClick={() => setOpen(!open)} className="flex w-full items-center gap-1 py-[3px] pr-2 text-left text-[12.5px] text-ink-2 hover:bg-hover">
           {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           <Folder size={13} className="text-muted" />
           <span className="truncate">{node.name}</span>
@@ -223,6 +223,7 @@ function TreeNode({ node, depth, selected, onSelect }: { node: FileNode; depth: 
   return (
     <button
       style={{ paddingLeft: 21 + depth * 12 }}
+      title={node.path}
       onClick={() => onSelect(node.path)}
       className={cx("flex w-full items-center gap-1.5 py-[3px] pr-2 text-left text-[12.5px]", active ? "bg-hover text-ink" : "text-ink-2 hover:bg-hover")}
     >
@@ -246,12 +247,16 @@ function FileViewer({ file }: { file: FileContent | { error: string } | null }) 
         <Empty title="Binary file">No text preview for this file.</Empty>
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
-          <table className="font-mono text-[12px] leading-[1.6]">
+          <table className="w-full table-fixed font-mono text-[12px] leading-[1.6]">
+            <colgroup>
+              <col className="w-12" />
+              <col />
+            </colgroup>
             <tbody>
               {lines.map((line, i) => (
                 <tr key={i}>
-                  <td className="sticky left-0 bg-panel pr-3 pl-3 text-right text-muted select-none">{i + 1}</td>
-                  <td className="pr-4 whitespace-pre text-ink">{line || " "}</td>
+                  <td className="pr-3 pl-3 text-right align-top text-muted select-none">{i + 1}</td>
+                  <td className="pr-4 whitespace-pre-wrap text-ink [overflow-wrap:anywhere]">{line || " "}</td>
                 </tr>
               ))}
             </tbody>

@@ -11,3 +11,7 @@ BRIDGE_SECRET=replace-with-a-long-random-string
 
 # Optional: route models through an AI Gateway.
 # AI_GATEWAY_ID=kestrel
+
+# Optional: read-only GitHub token for skill installs (avoids anonymous rate limits).
+# Only ever sent to api.github.com and raw.githubusercontent.com.
+# GITHUB_TOKEN=

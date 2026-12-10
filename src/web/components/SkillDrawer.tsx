@@ -1,6 +1,5 @@
 import { useState } from "react"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import { Markdown } from "../lib/markdown"
 import { FileText, Lock, Search, Trash2 } from "lucide-react"
 import type { InstalledSkill, SkillPreview } from "@/shared/protocol"
 import { useHub } from "../lib/hub"
@@ -145,7 +144,7 @@ export function SkillDrawer({ open, onClose, botId }: { open: boolean; onClose: 
               <div className="max-h-[340px] overflow-auto px-4 py-3">
                 <SectionLabel className="mb-2">SKILL.md</SectionLabel>
                 <div className="prose-k text-[13px]">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{preview.skillMd || "_Empty_"}</ReactMarkdown>
+                  <Markdown>{preview.skillMd || "_Empty_"}</Markdown>
                 </div>
               </div>
               <div className="flex justify-end gap-2 border-t border-divider bg-canvas px-4 py-3">
@@ -214,7 +213,7 @@ function Installed({ skills }: { skills: InstalledSkill[] }) {
             </div>
             {expanded && (
               <div className="prose-k mt-3 max-h-[320px] overflow-auto rounded-lg border border-line px-3 py-2 text-[13px]">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>{s.skillMd || "_Empty_"}</ReactMarkdown>
+                <Markdown>{s.skillMd || "_Empty_"}</Markdown>
               </div>
             )}
           </li>

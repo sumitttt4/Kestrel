@@ -68,7 +68,9 @@ function BotRow({ bot, active }: { bot: BotSummary; active: boolean }) {
     >
       <span className="relative mt-px flex size-7 shrink-0 items-center justify-center rounded-md border border-line bg-panel text-[11px] font-semibold text-ink">
         {initials(bot.name)}
-        <StatusDot status={bot.status} className="absolute -right-0.5 -bottom-0.5 rounded-full ring-2 ring-canvas" />
+        <span className="absolute -right-[3px] -bottom-[3px] flex rounded-full ring-2 ring-canvas">
+          <StatusDot status={bot.status} />
+        </span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">

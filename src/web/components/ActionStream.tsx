@@ -1,7 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { UIMessage } from "ai"
-import Markdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import { Markdown } from "../lib/markdown"
 import {
   ArrowUp,
   Check,
@@ -20,7 +19,6 @@ import {
 } from "lucide-react"
 import { ACTION_LABEL, STATUS_LABEL } from "@/shared/protocol"
 import { TAKEOVER_TOOL, MONO_FIELDS, approvalCard, toolSummary, toolFields, toolTitle } from "@/shared/tools"
-import { needsHuman } from "@/shared/takeover"
 import { useBot } from "../lib/bot"
 import { useHub } from "../lib/hub"
 import { summarizeOutput, relativeTime } from "../lib/format"
@@ -88,16 +86,27 @@ export function ActionStream() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
-  const takeover = state ? needsHuman(state.browser.phase) : false
 
-  // Keep the newest step in view unless the user scrolled up.
+  // Keep the newest step in view unless the user scrolled up. Content keeps
+  // growing after a render (markdown, tables, expanding steps), so follow
+  // size changes too, not just new messages.
   useLayoutEffect(() => {
     const el = scroller.current
     if (el && pinned.current) el.scrollTop = el.scrollHeight
   }, [chat.messages])
+  useEffect(() => {
+    const el = scroller.current
+    const content = el?.firstElementChild
+    if (!el || !content) return
+    const ro = new ResizeObserver(() => {
+      if (pinned.current) el.scrollTop = el.scrollHeight
+    })
+    ro.observe(content)
+    return () => ro.disconnect()
+  }, [])
 
   return (
-    <section className={cx("flex h-full min-w-0 flex-col bg-panel transition-opacity duration-300", takeover && "opacity-60")}>
+    <section className="flex h-full min-w-0 flex-col bg-panel">
       <header className="flex items-center gap-3 border-b border-divider px-5 py-3">
         {state ? (
           <>
@@ -209,7 +218,7 @@ const AssistantTurn = memo(function AssistantTurn({ message }: { message: UIMess
       {blocks.map((b) =>
         b.kind === "text" ? (
           <div key={b.key} className="prose-k">
-            <Markdown remarkPlugins={[remarkGfm]}>{b.text}</Markdown>
+            <Markdown>{b.text}</Markdown>
           </div>
         ) : b.kind === "steps" ? (
           <Steps key={b.key} steps={b.steps} />

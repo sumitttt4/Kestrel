@@ -97,7 +97,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="radiogroup" className={cx("inline-flex rounded-md border border-line bg-canvas p-0.5", className)}>
+    <div role="radiogroup" className={cx("inline-flex shrink-0 rounded-md border border-line bg-canvas p-0.5", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -107,7 +107,7 @@ export function Segmented<T extends string>({
           title={o.title}
           onClick={() => onChange(o.value)}
           className={cx(
-            "rounded-[5px] font-medium transition-all duration-150",
+            "rounded-[5px] font-medium whitespace-nowrap transition-all duration-150",
             size === "sm" ? "px-2 py-0.5 text-[12px]" : "px-3 py-1 text-[13px]",
             value === o.value ? "bg-panel text-ink shadow-[0_1px_2px_rgba(0,0,0,0.5)] ring-1 ring-line" : "text-ink-2 hover:text-ink"
           )}
@@ -170,7 +170,7 @@ export function Drawer({
     return () => window.removeEventListener("keydown", onKey)
   }, [open, onClose])
   return (
-    <div className={cx("fixed inset-0 z-40", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
+    <div className={cx("fixed inset-0 z-40", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open} inert={!open}>
       <div
         onClick={onClose}
         className={cx("absolute inset-0 bg-black/60 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")}
@@ -210,8 +210,9 @@ export function TextInput({
     <input
       {...rest}
       className={cx(
-        "h-8 w-full rounded-md border border-line bg-panel px-2.5 text-[13px] text-ink placeholder:text-muted transition-colors duration-150 outline-none focus:border-ink",
+        "h-8 rounded-md border border-line bg-panel px-2.5 text-[13px] text-ink placeholder:text-muted transition-colors duration-150 outline-none focus:border-ink",
         mono && "font-mono text-[12px]",
+        !/(^|\s)w-/.test(className ?? "") && "w-full",
         className
       )}
     />
