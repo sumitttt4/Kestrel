@@ -51,7 +51,7 @@ function Nav() {
 
 // Halftone engravings, recoloured into a blue duotone at full size (see Engraving).
 // `sky` is the luminance of each picture's flat backdrop.
-const HERO_ART = { src: "/art/statue.jpg", sky: 0.7215, alt: "An engraved Roman statue sitting on a bench, working on a laptop" }
+const HERO_ART = { src: "/art/statue.jpg", sky: 0.737, alt: "An engraved Roman statue sitting on a bench, working on a laptop" }
 const FOOTER_ART = { src: "/art/aqueduct.jpg", sky: 0.356, alt: "An engraved Roman aqueduct carrying network cables into a server rack" }
 
 function Hero() {
