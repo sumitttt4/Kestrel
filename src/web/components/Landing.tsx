@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ArrowRight, Check, ChevronDown, Cloud, Eye, FileText, GitBranch as Github, Globe, Hand, KeyRound, Laptop, LayoutGrid, Lock, MessageSquare, Terminal, UserPlus } from "lucide-react"
+import { ArrowRight, Check, Eye, GitBranch as Github, Globe, Hand, KeyRound, LayoutGrid, Plus, Terminal } from "lucide-react"
 import { linkProps } from "../lib/router"
 import { cx } from "../lib/ui"
 import { Wordmark } from "./Brand"
@@ -15,8 +15,9 @@ export function Landing() {
       <Nav />
       <Hero />
       <ProductWindow />
+      <Statement />
       <Jobs />
-      <Safety />
+      <Team />
       <BringYourAI />
       <HowItWorks />
       <Faq />
@@ -120,8 +121,18 @@ function ProductWindow() {
         </p>
       </div>
 
-      <div className="relative">
-        <div className="overflow-hidden rounded-2xl border border-line bg-panel shadow-[0_40px_120px_-70px_var(--color-accent)] ring-1 ring-accent/15">
+      <div className="relative overflow-hidden rounded-[28px] bg-brand px-3 pt-14 pb-3 sm:px-8 sm:pb-8">
+        <div className="absolute top-5 right-5 sm:right-9">
+          <a {...linkProps("/demo")} className="font-mono text-[11.5px] text-white/80 underline-offset-4 hover:text-white hover:underline">
+            open the live demo →
+          </a>
+        </div>
+        <div className="pointer-events-none absolute top-4 left-5 flex -space-x-1 sm:left-9">
+          {DEMO_BOTS.map((b) => (
+            <BotAvatar key={b.name} id={b.name.toLowerCase()} size={28} className="rounded-lg ring-2 ring-brand" />
+          ))}
+        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-black/30 bg-panel shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)]">
           <div className="flex h-10 items-center gap-2 border-b border-divider px-4">
             <span className="size-2.5 rounded-full bg-line" />
             <span className="size-2.5 rounded-full bg-line" />
@@ -259,7 +270,7 @@ function DemoStep({ title, detail, note }: { title: string; detail: string; note
   return (
     <div className="flex items-center gap-2 text-[12.5px]">
       <Check size={13} className="text-dot-working" />
-      <span className="font-medium">{title}</span>
+      <span className="shrink-0 font-medium whitespace-nowrap">{title}</span>
       <span className="truncate font-mono text-[11.5px] text-ink-2">{detail}</span>
       <span className="ml-auto shrink-0 text-[11.5px] text-muted">{note}</span>
     </div>
@@ -268,89 +279,175 @@ function DemoStep({ title, detail, note }: { title: string; detail: string; note
 
 // ── Sections ─────────────────────────────────────────────────────────────
 
-function SectionHead({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+/** One big sentence with the bots and the product dropped inline. */
+function Statement() {
+  const chip = "mx-1 inline-flex translate-y-[-0.08em] items-center gap-1.5 rounded-xl border border-line bg-raised px-2.5 py-1 align-middle font-sans text-[0.42em] font-medium tracking-normal text-ink-2"
   return (
-    <div className="max-w-[640px]">
-      <div className="text-[12px] font-semibold tracking-[0.06em] text-accent-text uppercase">{kicker}</div>
-      <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">{title}</h2>
-      {children && <p className="mt-4 text-[16px] leading-relaxed text-ink-2">{children}</p>}
-    </div>
+    <section className="mx-auto max-w-[1120px] px-6 pt-8 pb-28">
+      <p className="max-w-[24ch] font-display text-[34px] leading-[1.12] font-semibold tracking-[-0.045em] sm:text-[50px]">
+        hand a bot the job
+        <span className="mr-0.5 ml-2 inline-flex translate-y-[-0.06em] -space-x-1 align-middle">
+          {["scout", "ledger", "triage"].map((id) => (
+            <BotAvatar key={id} id={id} size={36} className="rounded-lg ring-2 ring-canvas" />
+          ))}
+        </span>
+        . it works in its own browser
+        <span className={chip}>
+          <Globe size={14} className="text-accent-text" /> live view
+        </span>
+        and stops to ask
+        <span className={chip}>
+          <Hand size={14} className="text-accent-text" /> approve
+        </span>
+        before anything risky.
+      </p>
+    </section>
   )
 }
 
+const ROLES = [
+  { id: "scout", name: "researcher", body: "Opens the tabs you never get to, keeps the sources, and hands back a short brief." },
+  { id: "watcher", name: "watcher", body: "Checks a page on a schedule and stays quiet until something actually changes." },
+  { id: "triage", name: "inbox runner", body: "Takes webhooks from your tools, ignores the noise and acts on what matters." },
+  { id: "builder", name: "builder", body: "Writes and runs code in a sandbox. Every file it makes lands in its workspace." },
+  { id: "ledger", name: "account keeper", body: "Logs in through you, pulls the numbers and files the report where you want it." },
+  { id: "docs", name: "docs writer", body: "Reads the changes from the week and drafts the notes. Publishes nothing on its own." },
+]
+
+/** Roles, on a raised card set into a blue panel. */
 function Jobs() {
   return (
-    <section className="border-t border-divider">
-      <div className="mx-auto max-w-[1120px] px-6 py-24">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <SectionHead kicker="Teammates" title="give each bot a job" />
-          <p className="max-w-[44ch] text-[15px] leading-relaxed text-ink-2 md:text-right">
-            A bot is a name, a job and a set of rules. It keeps its own files, memory, schedule and browser, so it gets
-            better at the one thing you hired it for.
-          </p>
-        </div>
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <JobCard id="scout" name="Researcher" job="Reads the web, saves sources, writes the brief.">
-            {["acme.dev/pricing", "northwind.io/plans", "contoso.com/pricing"].map((u, i) => (
-              <div key={u} className="flex items-center gap-2">
-                <span className={cx("size-1.5 rounded-full", ["bg-tint-sky", "bg-tint-teal", "bg-tint-azure"][i])} />
-                <span className="truncate font-mono text-[11px] text-ink-2">{u}</span>
+    <section className="mx-auto max-w-[1120px] px-6 pb-28">
+      <div className="relative overflow-hidden rounded-[28px] bg-brand px-3 pt-16 pb-24 sm:px-12">
+        <DitherEdge to="top" cell={7} className="absolute inset-x-0 top-0 h-12 opacity-60" />
+        <DitherEdge to="bottom" cell={7} className="absolute inset-x-0 bottom-0 h-16" />
+        <div className="relative mx-auto max-w-[880px] rounded-2xl border border-black/30 bg-panel p-6 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.7)] sm:p-10">
+          <h2 className="font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">give each bot a job.</h2>
+          <p className="mt-3 text-[15px] text-ink-2">One bot, one job, one chat. Start with one and hire more as the work grows.</p>
+          <div className="mt-9 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+            {ROLES.map((r) => (
+              <div key={r.id} className="flex gap-3.5">
+                <BotAvatar id={r.id} size={32} />
+                <div>
+                  <div className="text-[15px] font-semibold tracking-[-0.01em]">{r.name}</div>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{r.body}</p>
+                </div>
               </div>
             ))}
-            <div className="flex items-center gap-1.5 pt-1 text-[11px] text-accent-text">
-              <FileText size={11} /> brief.md written
-            </div>
-          </JobCard>
-          <JobCard id="watcher" name="Watcher" job="Checks a page every hour, wakes only on a change.">
-            <div className="flex h-10 items-end gap-[3px]">
-              {Array.from({ length: 22 }, (_, i) => (
-                <span key={i} className={cx("flex-1 rounded-sm", i === 17 ? "h-full bg-accent" : "h-2 bg-line")} />
-              ))}
-            </div>
-            <div className="flex justify-between text-[11px]">
-              <span className="text-muted">22 checks</span>
-              <span className="text-accent-text">1 change</span>
-            </div>
-          </JobCard>
-          <JobCard id="triage" name="Inbox runner" job="Gets webhooks from your tools, acts on the ones that matter.">
-            {[
-              ["issue.labeled", "ignore"],
-              ["deploy.failed", "wake"],
-              ["star.created", "ignore"],
-            ].map(([e, v]) => (
-              <div key={e} className="flex items-center justify-between gap-2">
-                <span className="truncate font-mono text-[11px] text-ink-2">{e}</span>
-                <span className={cx("rounded px-1.5 py-px text-[10px] font-semibold uppercase", v === "wake" ? "bg-accent text-on-accent" : "bg-hover text-muted")}>{v}</span>
-              </div>
-            ))}
-          </JobCard>
-          <JobCard id="builder" name="Builder" job="Writes and runs code in a sandbox. Every file is an artifact.">
-            {["src/", "  diff_prices.py", "  report.md", "tests/"].map((f) => (
-              <div key={f} className="font-mono text-[11px] whitespace-pre text-ink-2">
-                {f}
-              </div>
-            ))}
-            <div className="flex items-center gap-1.5 pt-1 text-[11px] text-dot-working">
-              <Check size={11} /> 3 tests passed
-            </div>
-          </JobCard>
+          </div>
         </div>
       </div>
     </section>
   )
 }
 
-function JobCard({ id, name, job, children }: { id: string; name: string; job: string; children: React.ReactNode }) {
+/** What every bot gets: four tiles, each with a small working piece of the product. */
+function Team() {
   return (
-    <div className="flex flex-col rounded-2xl border border-line bg-panel p-2 transition-colors duration-150 hover:border-line-strong">
-      <div className="flex h-[136px] flex-col justify-center space-y-2 rounded-xl border border-divider bg-canvas p-3.5">{children}</div>
-      <div className="flex items-start gap-3 px-3 pt-4 pb-3">
-        <BotAvatar id={id} size={30} />
-        <div>
-          <div className="text-[15px] font-semibold tracking-[-0.01em]">{name}</div>
-          <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{job}</p>
-        </div>
+    <section className="mx-auto max-w-[1120px] px-6 pb-28">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <h2 className="max-w-[14ch] font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">a whole team, one screen.</h2>
+        <p className="max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
+          Every bot has its own chat, browser, files and rules. They run side by side, and you see all of it.
+        </p>
       </div>
+      <div className="mt-10 grid gap-3 md:grid-cols-2">
+        <Tile title="its own browser" body="A real Chromium session it keeps between runs. Watch it live, and take the mouse when a site wants a password.">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-[12px] whitespace-nowrap">
+              <BotAvatar id="ledger" size={18} /> ledger&apos;s browser
+              <span className="flex items-center gap-1 rounded-full bg-accent/15 px-1.5 py-px text-[10px] font-medium whitespace-nowrap text-accent-text">
+                <span className="size-1.5 rounded-full bg-dot-attention" /> needs you
+              </span>
+            </div>
+            <span className="rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-on-accent">take over</span>
+          </div>
+          <div className="mt-2.5 font-mono text-[11px] text-muted">billing.northwind.io/login</div>
+          <div className="mt-3 space-y-2 rounded-lg border border-line bg-panel p-3">
+            <div className="h-6 rounded-md border border-line bg-raised px-2 text-[11px] leading-6 text-muted">you@company.com</div>
+            <div className="h-6 rounded-md border border-line-focus bg-raised px-2 text-[11px] leading-6 text-ink-2">••••••••|</div>
+            <div className="text-[10.5px] text-muted">You type this. The model never sees it.</div>
+          </div>
+        </Tile>
+
+        <Tile title="routines that run while you sleep" body="Ask once and it becomes a schedule, or a webhook that wakes the bot only when it matters.">
+          <div className="ml-auto w-fit rounded-xl bg-accent px-3 py-1.5 text-[12px] text-on-accent">check the three pricing pages every monday</div>
+          <div className="mt-3 space-y-1.5">
+            {[
+              ["scout", "pricing check", "mondays at 9:00", true],
+              ["triage", "triage new issues", "when a webhook arrives", true],
+              ["docs", "weekly notes", "fridays at 16:00", false],
+            ].map(([id, name, when, on]) => (
+              <div key={name as string} className="flex items-center gap-2.5 rounded-lg border border-line bg-panel px-3 py-2">
+                <BotAvatar id={id as string} size={18} />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12px] font-medium">{name}</div>
+                  <div className="font-mono text-[10.5px] text-muted">{when}</div>
+                </div>
+                <span className={cx("flex h-4 w-7 items-center rounded-full p-0.5", on ? "justify-end bg-accent" : "bg-line")}>
+                  <span className="size-3 rounded-full bg-white" />
+                </span>
+              </div>
+            ))}
+          </div>
+        </Tile>
+
+        <Tile title="ask first, or never" body="Allow, ask first or block, for each kind of action. A loop guard and a step limit catch the rest.">
+          <div className="space-y-1.5">
+            {RULES.slice(2).map((r) => (
+              <div key={r.action} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-panel px-3 py-2">
+                <span className="text-[12px]">{r.action}</span>
+                <span
+                  className={cx(
+                    "rounded-md px-2 py-0.5 text-[10.5px] font-medium",
+                    r.rule === "ask" && "bg-accent text-on-accent",
+                    r.rule === "block" && "bg-danger-soft text-danger",
+                    r.rule === "allow" && "bg-hover text-ink",
+                  )}
+                >
+                  {r.rule === "ask" ? "ask first" : r.rule}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-[12px]">
+            <BotAvatar id="scout" size={18} /> <span className="whitespace-nowrap">scout wants to run</span> <span className="hidden font-mono text-[11px] text-ink-2 sm:inline">diff_prices.py</span>
+            <span className="ml-auto rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-on-accent">approve</span>
+          </div>
+        </Tile>
+
+        <Tile title="one board for every bot" body="The Mission Board shows what is queued, what is running and what is waiting on you.">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ["queued", [["docs", "weekly notes"]]],
+              ["working", [["scout", "pricing diff"], ["builder", "fix login test"]]],
+              ["needs you", [["ledger", "sign in"]]],
+            ].map(([col, cards]) => (
+              <div key={col as string} className="rounded-lg border border-line bg-panel p-2">
+                <div className={cx("mb-2 text-[10px] font-semibold tracking-[0.05em] uppercase", col === "needs you" ? "text-accent-text" : "text-muted")}>{col as string}</div>
+                <div className="space-y-1.5">
+                  {(cards as string[][]).map(([id, t]) => (
+                    <div key={t} className={cx("flex items-center gap-1.5 rounded-md border bg-raised px-1.5 py-1.5 text-[10.5px]", col === "needs you" ? "border-accent/50" : "border-line")}>
+                      <BotAvatar id={id} size={14} />
+                      <span className="truncate">{t}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Tile>
+      </div>
+    </section>
+  )
+}
+
+function Tile({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col rounded-[22px] border border-line bg-panel p-6">
+      <h3 className="text-[18px] font-semibold tracking-[-0.02em]">{title}</h3>
+      <p className="mt-1.5 max-w-[46ch] text-[13.5px] leading-relaxed text-ink-2">{body}</p>
+      <div className="mt-5 flex-1 rounded-2xl border border-divider bg-canvas p-4">{children}</div>
     </div>
   )
 }
@@ -363,174 +460,103 @@ const RULES: { action: string; rule: "allow" | "ask" | "block" }[] = [
   { action: "Delete files", rule: "block" },
 ]
 
-function Safety() {
-  const items = [
-    { icon: Lock, title: "Allow, ask first, or block", body: "A rule for each kind of action. Ask first pauses on an Approval Card." },
-    { icon: Hand, title: "You sign in, not the bot", body: "Logins happen in the live browser you control. Your password never reaches the model." },
-    { icon: LayoutGrid, title: "One board for everything", body: "The Mission Board shows what every bot is doing and what waits for you." },
-    { icon: Globe, title: "Loops get caught", body: "A loop guard stops repeated steps, and every turn has a step limit." },
-  ]
-  return (
-    <section className="border-t border-divider bg-panel">
-      <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-6 py-24 lg:grid-cols-[1fr_1.05fr]">
-        <div>
-          <SectionHead kicker="Control" title="autonomy with a hand on the brake" />
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {items.map(({ icon: Icon, title, body }) => (
-              <div key={title}>
-                <Icon size={16} className="text-accent-text" />
-                <div className="mt-2.5 text-[14.5px] font-semibold tracking-[-0.01em]">{title}</div>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative">
-          <div className="overflow-hidden rounded-2xl border border-line bg-canvas shadow-[0_40px_120px_-70px_var(--color-accent)]">
-            <div className="flex items-center justify-between border-b border-divider px-4 py-3">
-              <div className="flex items-center gap-2.5">
-                <BotAvatar id="scout" size={22} />
-                <span className="text-[13px] font-medium">Scout · Permissions</span>
-              </div>
-              <span className="font-mono text-[11px] text-muted">5 rules</span>
-            </div>
-            <div className="divide-y divide-divider">
-              {RULES.map((r) => (
-                <div key={r.action} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="text-[13px] text-ink">{r.action}</span>
-                  <div className="flex rounded-lg border border-line bg-panel p-0.5 text-[11px] font-medium">
-                    {(["allow", "ask", "block"] as const).map((o) => (
-                      <span
-                        key={o}
-                        className={cx(
-                          "rounded-md px-2 py-0.5",
-                          r.rule !== o && "text-muted",
-                          r.rule === o && o === "allow" && "bg-hover text-ink",
-                          r.rule === o && o === "ask" && "bg-accent text-on-accent",
-                          r.rule === o && o === "block" && "bg-danger-soft text-danger",
-                        )}
-                      >
-                        {o === "ask" ? "ask first" : o}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="relative -mt-4 ml-auto w-[88%] rounded-xl border border-warn-line bg-raised p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.8)] sm:w-[78%]">
-            <div className="flex items-center gap-2 text-[12px] font-semibold">
-              <span className="size-1.5 rounded-full bg-dot-attention" /> Scout wants to run code
-            </div>
-            <div className="mt-1.5 font-mono text-[11.5px] text-ink-2">python diff_prices.py --since 7d</div>
-            <div className="mt-3 flex gap-2">
-              <span className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-medium text-on-accent">Approve</span>
-              <span className="rounded-md border border-line bg-panel px-2.5 py-1 text-[12px] font-medium">Deny</span>
-              <span className="ml-auto self-center text-[11px] text-muted">rule: ask first</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
+const ENGINES = ["claude", "codex", "gemini", "workers ai", "ai gateway", "a fallback model"]
 
 function BringYourAI() {
   return (
-    <section className="border-t border-divider">
-      <div className="mx-auto grid max-w-[1120px] items-center gap-14 px-6 py-24 lg:grid-cols-2">
-        <div>
-          <SectionHead kicker="Local bridge" title="bring the ai you already pay for">
-            Run the bridge on your laptop and heavy work goes to the CLI you are already signed in to. It runs in a
-            throwaway folder and streams back live. When your laptop sleeps, the cloud model takes over.
-          </SectionHead>
-          <div className="mt-7 flex flex-wrap gap-2">
-            {["claude", "codex", "gemini"].map((c) => (
-              <span key={c} className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1 font-mono text-[12px] text-ink-2">
-                <Terminal size={12} className="text-accent-text" /> {c}
-              </span>
-            ))}
-          </div>
+    <section className="overflow-hidden pb-28">
+      <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-6 md:flex-row md:items-end md:justify-between">
+        <h2 className="max-w-[13ch] font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">bring the ai you already pay for.</h2>
+        <p className="max-w-[40ch] text-[15px] leading-relaxed text-ink-2">
+          Point heavy work at the CLI on your laptop, or let it run on the models in your Cloudflare account.
+        </p>
+      </div>
+      <div className="relative mt-12 -rotate-2 border-y border-black/30 bg-brand py-3.5">
+        <div className="k-marquee flex w-max gap-10 whitespace-nowrap">
+          {[...ENGINES, ...ENGINES, ...ENGINES, ...ENGINES].map((e, i) => (
+            <span key={i} className="flex items-center gap-2.5 font-display text-[26px] font-semibold tracking-[-0.03em] text-white">
+              <Terminal size={18} className="text-brand-ink" /> {e}
+            </span>
+          ))}
         </div>
-
-        <div className="space-y-3">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            <FlowNode icon={Laptop} title="Your laptop" sub="claude · codex · gemini" />
-            <div className="flex flex-col items-center gap-1">
-              <span className="text-[10px] tracking-[0.06em] text-muted uppercase">outbound</span>
-              <div className="flex items-center gap-1">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <span key={i} className="size-1 rounded-full bg-accent" style={{ opacity: 0.35 + i * 0.13 }} />
-                ))}
-              </div>
-              <span className="font-mono text-[10px] text-muted">wss</span>
-            </div>
-            <FlowNode icon={Cloud} title="Kestrel" sub="your Cloudflare account" accent />
-          </div>
-          <div className="overflow-hidden rounded-xl border border-line bg-code font-mono text-[12.5px] leading-[1.7] text-ink-2">
-            <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-[11.5px] text-muted">
-              <Terminal size={13} /> your machine
-            </div>
-            <pre className="overflow-x-auto px-4 py-4">
-              <span className="text-accent">$ </span>BRIDGE_SECRET=… pnpm bridge{"\n"}
-              <span className="text-muted">found </span>claude, codex{"\n"}
-              <span className="text-muted">connected </span>to kestrel as you{"\n"}
-              <span className="text-dot-working">ready </span>waiting for work
-            </pre>
-          </div>
-          <div className="flex items-center gap-2 px-1 text-[12px] text-muted">
-            <span className="size-1.5 rounded-full bg-dot-scheduled" /> Laptop asleep? The cloud model answers instead.
-          </div>
+      </div>
+      <div className="mx-auto mt-14 grid max-w-[1120px] gap-8 px-6 sm:grid-cols-3">
+        <div>
+          <div className="text-[14px] font-medium">Sign in once, on your laptop</div>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">The bridge finds the claude, codex or gemini CLI you already use and runs it in a throwaway folder.</p>
+          <code className="mt-3 inline-block rounded-md border border-line bg-code px-2 py-1 font-mono text-[11.5px] text-ink-2">
+            <span className="text-accent">$ </span>pnpm bridge
+          </code>
+        </div>
+        <div>
+          <div className="text-[14px] font-medium">Nothing opens on your machine</div>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">It dials out to your Worker over one authenticated WebSocket and streams the answer back live.</p>
+        </div>
+        <div>
+          <div className="text-[14px] font-medium">Laptop asleep? Still answered</div>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">The cloud model takes the turn instead, with a second model ready if the first one fails.</p>
         </div>
       </div>
     </section>
-  )
-}
-
-function FlowNode({ icon: Icon, title, sub, accent }: { icon: typeof Cloud; title: string; sub: string; accent?: boolean }) {
-  return (
-    <div className={cx("rounded-xl border p-3.5", accent ? "border-accent/50 bg-accent/[0.08]" : "border-line bg-panel")}>
-      <Icon size={16} className={accent ? "text-accent-text" : "text-ink-2"} />
-      <div className="mt-2 text-[13.5px] font-semibold">{title}</div>
-      <div className="mt-0.5 truncate text-[11.5px] text-muted">{sub}</div>
-    </div>
   )
 }
 
 function HowItWorks() {
   const steps = [
-    { icon: Cloud, title: "Deploy to your account", body: "One Worker, two Durable Objects. Your data stays in your Cloudflare account." },
-    { icon: UserPlus, title: "Hire a bot", body: "Name it, give it a job, and set what it may do on its own." },
-    { icon: MessageSquare, title: "Give it work", body: "Chat with it, put it on a schedule, or point a webhook at it." },
-    { icon: Eye, title: "Watch and steer", body: "Follow each step, approve the risky ones, take over the browser when needed." },
+    {
+      title: "deploy it",
+      body: "One Worker and two Durable Objects, on your own Cloudflare account.",
+      bar: "bg-tint-sky",
+      widget: (
+        <code className="rounded-md border border-line bg-code px-2 py-1 font-mono text-[11px] text-ink-2">
+          <span className="text-accent">$ </span>pnpm run deploy
+        </code>
+      ),
+    },
+    {
+      title: "hire a bot",
+      body: "Give it a name and a job in plain words, then set what it may do alone.",
+      bar: "bg-tint-azure",
+      widget: (
+        <div className="grid w-fit grid-cols-3 gap-2">
+          {["scout", "ledger", "triage", "docs", "builder", "watcher"].map((id) => (
+            <BotAvatar key={id} id={id} size={24} />
+          ))}
+        </div>
+      ),
+    },
+    {
+      title: "give it work",
+      body: "Chat with it, put it on a schedule, or point a webhook at it.",
+      bar: "bg-tint-teal",
+      widget: <div className="rounded-lg border border-line bg-raised px-2.5 py-1.5 text-[11.5px] text-ink-2">compare the three pricing pages</div>,
+    },
+    {
+      title: "watch and steer",
+      body: "Follow each step, approve the risky ones, take the browser when needed.",
+      bar: "bg-tint-sage",
+      widget: (
+        <div className="flex gap-1.5">
+          <span className="rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-on-accent">approve</span>
+          <span className="rounded-md border border-line px-2 py-0.5 text-[11px] font-medium">take over</span>
+        </div>
+      ),
+    },
   ]
   return (
-    <section id="how" className="border-t border-divider bg-panel">
-      <div className="mx-auto max-w-[1120px] px-6 py-24">
-        <div className="text-center">
-          <div className="text-[12px] font-semibold tracking-[0.06em] text-accent-text uppercase">How it works</div>
-          <h2 className="mt-3 font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">four steps, no glue code</h2>
-        </div>
-        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-          <div aria-hidden className="absolute top-5 right-[12.5%] left-[12.5%] hidden h-px bg-[linear-gradient(to_right,var(--color-accent)_50%,transparent_50%)] bg-[length:8px_1px] opacity-60 lg:block" />
-          {steps.map(({ icon: Icon, ...s }, i) => (
-            <li key={s.title} className="relative text-center">
-              <div className={cx("mx-auto grid size-10 place-items-center rounded-full border", i === 0 ? "border-accent bg-accent text-on-accent" : "border-accent/40 bg-canvas text-accent-text")}>
-                <Icon size={16} />
-              </div>
-              <div className="mt-2 font-mono text-[11px] text-muted">step 0{i + 1}</div>
-              <div className="mt-2 text-[15px] font-semibold tracking-[-0.01em]">{s.title}</div>
-              <p className="mx-auto mt-1.5 max-w-[28ch] text-[13.5px] leading-relaxed text-ink-2">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mt-14 flex justify-center">
-          <a {...linkProps("/demo")} className="inline-flex h-11 items-center gap-2 rounded-xl bg-accent px-5 text-[14px] font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-hover">
-            Try it in the live demo <ArrowRight size={15} />
-          </a>
-        </div>
-      </div>
+    <section id="how" className="mx-auto max-w-[1120px] px-6 pb-28">
+      <h2 className="max-w-[18ch] font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">from deploy to a working bot in a few minutes.</h2>
+      <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="relative flex min-h-[260px] flex-col overflow-hidden rounded-[22px] border border-line bg-panel p-5">
+            <div className="font-display text-[40px] leading-none font-semibold tracking-[-0.04em]">{i + 1}</div>
+            <div className="mt-4 text-[15px] font-semibold tracking-[-0.01em]">{s.title}</div>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{s.body}</p>
+            <div className="mt-auto pt-5">{s.widget}</div>
+            <span className={cx("absolute inset-x-0 bottom-0 h-1 opacity-70", s.bar)} />
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }
@@ -547,20 +573,28 @@ const FAQ = [
 function Faq() {
   const [open, setOpen] = useState<number | null>(0)
   return (
-    <section id="faq" className="border-t border-divider">
-      <div className="mx-auto grid max-w-[1120px] gap-12 px-6 py-24 lg:grid-cols-[1fr_1.4fr]">
-        <SectionHead kicker="FAQ" title="questions, answered" />
-        <div className="divide-y divide-divider border-y border-divider">
-          {FAQ.map((item, i) => (
-            <div key={item.q}>
-              <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 py-4 text-left text-[15px] font-medium" aria-expanded={open === i}>
-                {item.q}
-                <ChevronDown size={16} className={cx("shrink-0 text-muted transition-transform duration-200", open === i && "rotate-180")} />
-              </button>
-              {open === i && <p className="-mt-1 pb-4 text-[14px] leading-relaxed text-ink-2">{item.a}</p>}
-            </div>
-          ))}
-        </div>
+    <section id="faq" className="mx-auto grid max-w-[1120px] gap-12 px-6 pb-32 lg:grid-cols-[1fr_1.5fr]">
+      <div>
+        <h2 className="font-display text-[36px] leading-[1.02] font-semibold tracking-[-0.045em] sm:text-[48px]">questions.</h2>
+        <p className="mt-3 text-[14.5px] text-ink-2">
+          Something missing?{" "}
+          <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer" className="text-accent-text underline-offset-4 hover:underline">
+            Open an issue
+          </a>
+          .
+        </p>
+        <BotAvatar id="kestrel" size={88} className="mt-10 hidden rounded-2xl lg:block" />
+      </div>
+      <div className="space-y-2">
+        {FAQ.map((item, i) => (
+          <div key={item.q} className="rounded-2xl border border-line bg-panel">
+            <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium" aria-expanded={open === i}>
+              {item.q}
+              <Plus size={16} className={cx("shrink-0 text-muted transition-transform duration-200", open === i && "rotate-45 text-ink")} />
+            </button>
+            {open === i && <p className="-mt-1 px-5 pb-4 text-[14px] leading-relaxed text-ink-2">{item.a}</p>}
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -600,23 +634,47 @@ function Footer() {
         {art && <Engraving {...FOOTER_ART} className="pointer-events-none block h-[220px] w-full object-cover object-left-bottom sm:h-[300px] lg:hidden" />}
       </section>
       <div className="bg-canvas">
-        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-6 py-6 text-[12.5px] text-muted">
-          <Wordmark className="text-ink" />
-          <nav className="flex items-center gap-5">
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#faq" className="hover:text-ink">FAQ</a>
-            <a {...linkProps("/demo")} className="hover:text-ink">Demo</a>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-ink">GitHub</a>
-          </nav>
+        <div className="mx-auto grid max-w-[1120px] gap-10 px-6 pt-14 pb-10 text-[13px] sm:grid-cols-[1.6fr_1fr_1fr]">
+          <div>
+            <Wordmark className="text-ink" />
+            <p className="mt-3 max-w-[32ch] text-ink-2">A team of AI bots you can watch work, on your own Cloudflare account.</p>
+          </div>
+          <FooterCol title="product" links={[["Live demo", "/demo", true], ["How it works", "#how"], ["Questions", "#faq"], ["Sign in", "/app", true]]} />
+          <FooterCol title="project" links={[["GitHub", REPO_URL], ["Self-host guide", `${REPO_URL}#run-it`], ["Report an issue", `${REPO_URL}/issues`]]} />
+        </div>
+        <div className="mx-auto flex max-w-[1120px] flex-wrap justify-between gap-3 border-t border-divider px-6 py-5 font-mono text-[11px] text-muted">
+          <span>MIT licensed. Bots, chats and numbers in the previews are sample data.</span>
           <span>
-            MIT licensed. Architecture inspired by{" "}
+            Architecture inspired by{" "}
             <a className="underline underline-offset-2 hover:text-ink" href="https://github.com/fayazara/coworkers" target="_blank" rel="noreferrer">
               fayazara/coworkers
             </a>
-            .
           </span>
         </div>
       </div>
     </footer>
+  )
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string, boolean?][] }) {
+  return (
+    <div>
+      <div className="font-mono text-[11px] text-muted">{title}</div>
+      <ul className="mt-3 space-y-2">
+        {links.map(([label, href, internal]) => (
+          <li key={label}>
+            {internal ? (
+              <a {...linkProps(href)} className="text-ink-2 hover:text-ink">
+                {label}
+              </a>
+            ) : (
+              <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="text-ink-2 hover:text-ink">
+                {label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
