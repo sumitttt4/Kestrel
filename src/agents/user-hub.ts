@@ -74,7 +74,7 @@ export class UserHub extends Agent<Env, HubState> {
   }
 
   @callable()
-  async createBot(input: { name: string; role?: string }) {
+  async createBot(input: { name: string; role?: string }): Promise<BotSummary> {
     const name = input.name?.trim().slice(0, 40)
     if (!name) throw new Error("A bot needs a name.")
     if (this.state.bots.length >= MAX_BOTS) throw new Error(`You can have up to ${MAX_BOTS} bots.`)
@@ -82,7 +82,7 @@ export class UserHub extends Agent<Env, HubState> {
     let id = base
     for (let n = 2; this.state.bots.some((b) => b.id === id); n++) id = `${base}-${n}`
     const bot = await this.bot(id)
-    const summary = await bot.init({ id, name, role: input.role?.trim() ?? "" })
+    const summary = (await bot.init({ id, name, role: input.role?.trim() ?? "" })) as BotSummary
     this.setState({ ...this.state, bots: [...this.state.bots, summary] })
     return summary
   }
